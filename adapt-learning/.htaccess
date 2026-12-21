@@ -1,0 +1,62 @@
+# Hệ thống học tập thích ứng
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+# Tự chuyển sang HTTPS khi chạy trên mạng (bỏ qua máy cá nhân / mạng nội bộ)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.|10\.|192\.168\.|\[::1\]) [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Đường dẫn gọn, không lộ "index.php?p=": /practice?skill=3 → index.php?p=practice&skill=3
+  # Biến HTU_PRETTY báo cho PHP biết máy chủ hỗ trợ, khi đó mọi liên kết sinh ra ở dạng gọn
+  RewriteRule ^$ index.php [E=HTU_PRETTY:1,L]
+  RewriteRule ^index\.php$ - [E=HTU_PRETTY:1,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9_]+)$ index.php?p=$1 [QSA,E=HTU_PRETTY:1,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^([a-z0-9_]+)&(.*)$ index.php?p=$1&$2 [QSA,E=HTU_PRETTY:1,L]
+</IfModule>
+AddType video/mp4 .mp4
+AddType application/pdf .pdf
+
+# Không cho mở trực tiếp các tệp tài liệu, cấu hình, nhật ký, bản sao lưu CSDL
+<FilesMatch "\.(md|sql|sql\.gz|gz|log|lock|ini|sample\.php)$">
+  Require all denied
+</FilesMatch>
+
+# Tệp dựng ảnh và script bảo trì, hướng dẫn triển khai
+<FilesMatch "^(Dockerfile|docker-compose.*\.ya?ml|CAP-NHAT-WEB\.(bat|ps1)|NHAP-LAI-FTP\.bat)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+AddType application/wasm .wasm
+
+# Bộ nhớ đệm cho tệp tĩnh: trình duyệt không phải tải lại CSS/JS/ảnh mỗi lần mở trang
+# → ít lượt gọi máy chủ hơn, giảm lỗi 502/508 trên hosting miễn phí (CSS/JS đã có ?v= nên đổi phiên bản là tải mới)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+  ExpiresByType font/ttf "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml
+</IfModule>

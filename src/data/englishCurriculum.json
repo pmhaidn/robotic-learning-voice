@@ -1,0 +1,305 @@
+{
+  "title": "Tiếng Anh – Học tập thích ứng",
+  "subject": "Tiếng Anh",
+  "grade": "EN",
+  "description": "Chương trình Tiếng Anh giao tiếp & ngữ pháp thích ứng 4 mức nhận thức (Từ vựng, Ngữ pháp, Giao tiếp tình huống, Đọc hiểu nâng cao).",
+  "chapters": [
+    {
+      "id": "en_ch_1",
+      "index": 0,
+      "title": "Unit 1. Greetings & Daily Routines (Giao tiếp & Thói quen)",
+      "lessons": [
+        {
+          "id": "en_c1_l1",
+          "chapterIndex": 0,
+          "lessonIndex": 0,
+          "title": "Lesson 1. Everyday Greetings & Introductions",
+          "minutes": 20,
+          "objectives": "Chào hỏi, giới thiệu bản thân và hỏi thăm sức khỏe tự nhiên trong tiếng Anh.",
+          "content": "## Từ vựng trọng tâm\n- **Good morning / Good afternoon**: Chào buổi sáng / buổi chiều\n- **How is it going?**: Dạo này bạn thế nào?\n- **Nice to meet you**: Rất vui được gặp bạn\n\n## Mẫu câu giao tiếp\n- **I'm doing great, thanks! And you?**: Mình rất ổn, cảm ơn! Còn bạn thì sao?\n- **Let me introduce myself...**: Để mình tự giới thiệu...",
+          "slides": [
+            {
+              "kind": "cover",
+              "badge": "Unit 1 · Lesson 1",
+              "title": "Everyday Greetings & Introductions",
+              "say": "Hello! Let's practice everyday English greetings together. Repeat after me: Nice to meet you! How is it going?",
+              "sayLang": "en-US",
+              "parts": [
+                { "k": "li", "x": "Nice to meet you! (/naɪs tə miːt juː/) — Rất vui được gặp bạn" },
+                { "k": "li", "x": "How is it going? — Dạo này bạn thế nào?" },
+                { "k": "li", "x": "I'm doing great, thanks! — Mình rất ổn, cảm ơn!" }
+              ]
+            },
+            {
+              "kind": "content",
+              "badge": "Daily Routine",
+              "title": "Talking About Your Day",
+              "say": "I usually wake up at six thirty, have breakfast, and go to school by bike.",
+              "sayLang": "en-US",
+              "parts": [
+                { "k": "li", "x": "wake up early: thức dậy sớm" },
+                { "k": "li", "x": "have breakfast: ăn sáng" },
+                { "k": "li", "x": "go to school: đi học" }
+              ]
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "en_c1_q1",
+          "chapterIndex": 0,
+          "content": "Chọn nghĩa đúng của cụm từ 'Nice to meet you':",
+          "options": ["Tạm biệt bạn", "Rất vui được gặp bạn", "Chúc ngủ ngon", "Cảm ơn rất nhiều"],
+          "answer": 1,
+          "level": "nb",
+          "difficulty": "easy",
+          "hint": "Cụm từ này dùng khi lần đầu gặp gỡ ai đó.",
+          "explanation": "'Nice to meet you' nghĩa là 'Rất vui được gặp bạn'."
+        },
+        {
+          "id": "en_c1_q2",
+          "chapterIndex": 0,
+          "content": "Hoàn thành câu: 'She usually ____ up at 6:30 every morning.'",
+          "options": ["wake", "wakes", "waking", "woke"],
+          "answer": 1,
+          "level": "th",
+          "difficulty": "medium",
+          "hint": "Chủ ngữ 'She' ở thì hiện tại đơn (usually) cần chia động từ thêm s/es.",
+          "explanation": "Với chủ ngữ ngôi thứ 3 số ít 'She' ở thì hiện tại đơn, động từ 'wake' chia thành 'wakes'."
+        },
+        {
+          "id": "en_c1_q3",
+          "chapterIndex": 0,
+          "content": "Lan: 'How is it going, Minh?' — Minh nên đáp lại thế nào cho tự nhiên?",
+          "options": ["I'm doing great, thanks!", "I'm 14 years old.", "Yes, I do.", "See you tomorrow."],
+          "answer": 0,
+          "level": "vd",
+          "difficulty": "medium",
+          "hint": "'How is it going?' tương đương với 'How are you?'.",
+          "explanation": "'I'm doing great, thanks!' là cách trả lời tự nhiên khi được hỏi thăm."
+        },
+        {
+          "id": "en_c1_q4",
+          "chapterIndex": 0,
+          "content": "Tìm câu có lỗi sai ngữ pháp: 'My brother always go to school by bus because it is convenient.'",
+          "options": ["My brother", "always go", "by bus", "it is convenient"],
+          "answer": 1,
+          "level": "vdc",
+          "difficulty": "hard",
+          "hint": "Chú ý sự hòa hợp giữa chủ ngữ số ít 'My brother' và động từ.",
+          "explanation": "'My brother' là số ít nên phải dùng 'always goes' thay vì 'always go'."
+        }
+      ]
+    },
+    {
+      "id": "en_ch_2",
+      "index": 1,
+      "title": "Unit 2. Technology & Smart Learning (Công nghệ & Học tập)",
+      "lessons": [
+        {
+          "id": "en_c2_l1",
+          "chapterIndex": 1,
+          "lessonIndex": 0,
+          "title": "Lesson 1. Robots & AI in Education",
+          "minutes": 25,
+          "objectives": "Nắm vững từ vựng về công nghệ, robot và cấu trúc câu bị động / so sánh.",
+          "content": "## Từ vựng công nghệ\n- **Interactive** (/ˌɪntərˈæktɪv/): Tương tác\n- **Voice recognition**: Nhận diện giọng nói\n- **Artificial Intelligence (AI)**: Trí tuệ nhân tạo\n\n## Ngữ pháp trọng tâm\n- Câu bị động hiện tại đơn: **S + am/is/are + V3/ed** (e.g. *Robots are used to help students.*)",
+          "slides": [
+            {
+              "kind": "cover",
+              "badge": "Unit 2 · Lesson 1",
+              "title": "Robots & AI in Education",
+              "say": "Smart robots are used to help students practice speaking English every day.",
+              "sayLang": "en-US",
+              "parts": [
+                { "k": "li", "x": "interactive learning: học tập tương tác" },
+                { "k": "li", "x": "voice recognition: nhận diện giọng nói" },
+                { "k": "li", "x": "improve pronunciation: cải thiện phát âm" }
+              ]
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "en_c2_q1",
+          "chapterIndex": 1,
+          "content": "Từ 'Pronunciation' có nghĩa là gì?",
+          "options": ["Ngữ pháp", "Từ vựng", "Phát âm", "Nghe hiểu"],
+          "answer": 2,
+          "level": "nb",
+          "difficulty": "easy",
+          "hint": "Liên quan đến cách đọc to một từ tiếng Anh.",
+          "explanation": "'Pronunciation' nghĩa là cách phát âm."
+        },
+        {
+          "id": "en_c2_q2",
+          "chapterIndex": 1,
+          "content": "Chọn dạng đúng: 'This smart robot ____ controlled by voice commands.'",
+          "options": ["is", "are", "were", "have"],
+          "answer": 0,
+          "level": "th",
+          "difficulty": "medium",
+          "hint": "'This smart robot' là danh từ số ít, câu bị động hiện tại đơn.",
+          "explanation": "Chủ ngữ số ít 'This smart robot' đi với 'is' trong câu bị động 'is controlled'."
+        },
+        {
+          "id": "en_c2_q3",
+          "chapterIndex": 1,
+          "content": "Nếu bạn muốn nhờ Robot giải thích lại câu hỏi bằng tiếng Anh, bạn nói câu nào lịch sự nhất?",
+          "options": ["Explain now!", "Could you explain this question again, please?", "What is this?", "No, I don't know."],
+          "answer": 1,
+          "level": "vd",
+          "difficulty": "medium",
+          "hint": "Dùng cấu trúc 'Could you..., please?' để nhờ vả lịch sự.",
+          "explanation": "'Could you explain this question again, please?' là cách yêu cầu lịch sự và rõ ràng."
+        },
+        {
+          "id": "en_c2_q4",
+          "chapterIndex": 1,
+          "content": "Đọc đoạn ngắn: 'Adaptive learning adjusts question difficulty based on student performance.' — Hệ thống thích ứng làm gì?",
+          "options": ["Xóa toàn bộ câu hỏi", "Điều chỉnh độ khó câu hỏi theo năng lực học sinh", "Chỉ dạy môn Toán", "Tắt âm thanh của robot"],
+          "answer": 1,
+          "level": "vdc",
+          "difficulty": "hard",
+          "hint": "Chú ý cụm 'adjusts question difficulty'.",
+          "explanation": "'Adjusts question difficulty based on student performance' nghĩa là điều chỉnh độ khó dựa trên kết quả của học sinh."
+        }
+      ]
+    },
+    {
+      "id": "en_ch_3",
+      "index": 2,
+      "title": "Unit 3. Grammar Essentials (Ngữ pháp trọng tâm)",
+      "lessons": [
+        {
+          "id": "en_c3_l1",
+          "chapterIndex": 2,
+          "lessonIndex": 0,
+          "title": "Lesson 1. Conditionals & Tenses Review",
+          "minutes": 25,
+          "objectives": "Phân biệt câu điều kiện loại 1, loại 2 và các thì cơ bản.",
+          "content": "## Câu điều kiện loại 1 (Có thể xảy ra ở hiện tại/tương lai)\n- **If + S + V(hiện tại đơn), S + will + V(nguyên mẫu)**\n- Ví dụ: *If you practice every day, your English will improve.*\n\n## Câu điều kiện loại 2 (Không có thật ở hiện tại)\n- **If + S + V2/ed (were), S + would + V(nguyên mẫu)**",
+          "slides": [
+            {
+              "kind": "content",
+              "badge": "Grammar",
+              "title": "First Conditional (Điều kiện loại 1)",
+              "say": "If you practice speaking English every day, you will become more confident.",
+              "sayLang": "en-US",
+              "parts": [
+                { "k": "li", "x": "If + Hiện tại đơn, S + will + V-inf" },
+                { "k": "li", "x": "Ví dụ: If it rains, we will stay at home." }
+              ]
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "en_c3_q1",
+          "chapterIndex": 2,
+          "content": "Chọn đáp án đúng: 'If you study hard, you ____ pass the exam.'",
+          "options": ["will", "would", "did", "were"],
+          "answer": 0,
+          "level": "nb",
+          "difficulty": "easy",
+          "hint": "Mệnh đề If đang chia hiện tại đơn ('study') -> điều kiện loại 1.",
+          "explanation": "Điều kiện loại 1 dùng 'will + V' ở mệnh đề chính."
+        },
+        {
+          "id": "en_c3_q2",
+          "chapterIndex": 2,
+          "content": "Chọn đáp án đúng: 'She has lived in Hanoi ____ 2020.'",
+          "options": ["for", "since", "in", "at"],
+          "answer": 1,
+          "level": "th",
+          "difficulty": "medium",
+          "hint": "2020 là một mốc thời gian cụ thể trong thì hiện tại hoàn thành.",
+          "explanation": "'Since' dùng trước mốc thời gian (since 2020), còn 'for' dùng trước khoảng thời gian."
+        },
+        {
+          "id": "en_c3_q3",
+          "chapterIndex": 2,
+          "content": "Viết lại câu với điều kiện loại 2: 'If I ____ you, I would practice English with the robot.'",
+          "options": ["am", "was", "were", "be"],
+          "answer": 2,
+          "level": "vd",
+          "difficulty": "medium",
+          "hint": "Trong câu điều kiện loại 2, động từ to-be dùng 'were' cho mọi ngôi.",
+          "explanation": "Cấu trúc giả định 'If I were you...' luôn dùng 'were'."
+        },
+        {
+          "id": "en_c3_q4",
+          "chapterIndex": 2,
+          "content": "Chọn câu đồng nghĩa: 'Despite the heavy rain, they went to school on time.'",
+          "options": [
+            "Although it rained heavily, they went to school on time.",
+            "Because it rained heavily, they stayed at home.",
+            "If it rains heavily, they will go to school.",
+            "They went to school late due to the rain."
+          ],
+          "answer": 0,
+          "level": "vdc",
+          "difficulty": "hard",
+          "hint": "'Despite + N' tương đương với 'Although + S + V'.",
+          "explanation": "'Despite the heavy rain' đồng nghĩa với 'Although it rained heavily'."
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "en_ex_1",
+      "index": 0,
+      "title": "Đề kiểm tra Tiếng Anh Thích Ứng · Tổng hợp (15 phút)",
+      "kind": "Đề kiểm tra",
+      "minutes": 15,
+      "questions": [
+        {
+          "id": "en_ex1_q1",
+          "content": "Chọn nghĩa đúng của 'Vocabulary':",
+          "options": ["Ngữ pháp", "Từ vựng", "Bài đọc", "Âm nhạc"],
+          "answer": 1,
+          "level": "nb",
+          "hint": "Đây là kho từ để bạn ghép câu.",
+          "explanation": "'Vocabulary' nghĩa là từ vựng."
+        },
+        {
+          "id": "en_ex1_q2",
+          "content": "'We ____ an English lesson with our robot right now.'",
+          "options": ["have", "are having", "had", "will have"],
+          "answer": 1,
+          "level": "th",
+          "hint": "Có dấu hiệu 'right now' -> thì hiện tại tiếp diễn.",
+          "explanation": "Dấu hiệu 'right now' chia hiện tại tiếp diễn 'are having'."
+        },
+        {
+          "id": "en_ex1_q3",
+          "content": "Chọn câu trả lời phù hợp: 'Thank you for helping me!'",
+          "options": ["You're welcome!", "I'm sorry.", "Yes, I am.", "Good night."],
+          "answer": 0,
+          "level": "vd",
+          "hint": "Cách đáp lại lời cảm ơn lịch sự.",
+          "explanation": "'You're welcome!' nghĩa là 'Không có gì / Rất sẵn lòng!'."
+        },
+        {
+          "id": "en_ex1_q4",
+          "content": "Chọn câu đúng ngữ pháp nhất:",
+          "options": [
+            "She enjoys to learn English by voice.",
+            "She enjoys learning English by voice.",
+            "She enjoy learning English by voice.",
+            "She is enjoy learn English by voice."
+          ],
+          "answer": 1,
+          "level": "vdc",
+          "difficulty": "hard",
+          "hint": "Sau động từ 'enjoy' dùng V-ing, và chủ ngữ 'She' chia 'enjoys'.",
+          "explanation": "'Enjoy + V-ing' và chủ ngữ số ít 'She' -> 'She enjoys learning...'."
+        }
+      ]
+    }
+  ]
+}

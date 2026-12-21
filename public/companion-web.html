@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>Trợ lý học tập · Autism Bot Companion Web</title>
+    <style>
+      :root {
+        --ink: #14313a;
+        --teal: #0f766e;
+        --teal-deep: #0b5c56;
+        --teal-soft: #dcf5ef;
+        --amber: #f59e0b;
+        --line: #d6e4e5;
+        --muted: #657a80;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        overflow: hidden;
+        background: #eef5f4;
+        color: var(--ink);
+        font-family: 'Segoe UI', system-ui, -apple-system, 'Be Vietnam Pro', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        touch-action: manipulation;
+      }
+
+      button {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      button:focus-visible {
+        outline: 2px solid #14b8a6;
+        outline-offset: 1px;
+      }
+
+      .cw-app {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: linear-gradient(160deg, #f2fbf9 0%, #edf3ff 100%);
+      }
+
+      /* ---- header ---- */
+      .cw-head {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 6px 9px 5px;
+      }
+
+      .cw-brand {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .cw-logo {
+        display: grid;
+        flex: 0 0 18px;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        background: linear-gradient(145deg, #0f766e, #0e4f61);
+        color: #9ff5e6;
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .cw-brand strong {
+        overflow: hidden;
+        color: #0f2d36;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .cw-pill {
+        flex: 0 0 auto;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #e3eef0;
+        color: #50676e;
+        font-size: 8px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .cw-pill.is-on {
+        background: #d3f3e7;
+        color: #0b6b52;
+      }
+
+      .cw-pill.is-error {
+        background: #fde8e3;
+        color: #a1442f;
+      }
+
+      /* ---- lesson card ---- */
+      .cw-main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        margin: 0 8px;
+        padding: 8px 10px 6px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: 0 4px 12px -8px rgba(15, 60, 68, 0.28);
+        touch-action: pan-y;
+        user-select: none;
+        overflow: hidden;
+      }
+
+      .cw-topline {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .cw-step {
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        font-size: 8px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .cw-swipe {
+        color: #93a6aa;
+        font-size: 7.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .cw-title {
+        flex: 0 0 auto;
+        margin: 5px 0 3px;
+        color: #102c36;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.22;
+        letter-spacing: -0.02em;
+      }
+
+      .cw-body {
+        flex: 1;
+        min-height: 0;
+        margin: 0;
+        overflow-y: auto;
+        color: #405861;
+        font-size: 9.8px;
+        font-weight: 500;
+        line-height: 1.55;
+        scrollbar-width: thin;
+      }
+
+      .cw-dots {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 4px;
+        margin-top: 5px;
+      }
+
+      .cw-dots i {
+        width: 12px;
+        height: 3px;
+        border-radius: 2px;
+        background: #d7e4e5;
+        transition: background 0.2s, width 0.2s;
+      }
+
+      .cw-dots i.on {
+        width: 22px;
+        background: var(--teal);
+      }
+
+      /* ---- quick touch command row ---- */
+      .cw-quick {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 4px;
+        padding: 6px 8px 0;
+      }
+
+      .cw-chip {
+        display: inline-flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        height: 29px;
+        padding: 0 4px;
+        border: 1px solid #cfe0e2;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #2e4a52;
+        font-size: 8.6px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: transform 0.12s, background 0.15s;
+      }
+
+      .cw-chip:active {
+        background: #eef7f6;
+        transform: scale(0.97);
+      }
+
+      .cw-chip-primary {
+        border-color: var(--teal);
+        background: linear-gradient(180deg, #159488, #0d6f66);
+        color: #ffffff;
+        box-shadow: 0 3px 7px -3px rgba(13, 111, 102, 0.55);
+      }
+
+      .cw-chip-primary:active {
+        background: var(--teal-deep);
+      }
+
+      .cw-chip-scan {
+        border-color: #f0d39a;
+        background: #fff8ea;
+        color: #8a5a08;
+      }
+
+      .cw-chip-scan.is-pulsing {
+        animation: cwScanPulse 0.55s ease-out 2;
+      }
+
+      /* ---- microphone footer ---- */
+      .cw-foot {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px 7px;
+      }
+
+      .cw-mic {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 4px;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: #16333d;
+        color: #ffffff;
+        font-size: 8.6px;
+        font-weight: 800;
+        white-space: nowrap;
+        box-shadow: 0 4px 8px -4px rgba(10, 35, 44, 0.55);
+        transition: background 0.18s, transform 0.12s;
+      }
+
+      .cw-mic:active {
+        transform: scale(0.96);
+      }
+
+      .cw-mic.is-on {
+        background: linear-gradient(180deg, #12988a, #0b7066);
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.22);
+      }
+
+      .cw-mic svg {
+        flex: 0 0 auto;
+      }
+
+      .cw-mic-side {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .cw-meter {
+        position: relative;
+        width: 100%;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #dbe9ea;
+      }
+
+      .cw-meter i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #14b8a6, #f59e0b 88%, #ef4444);
+        transition: width 0.07s linear;
+      }
+
+      .cw-heard {
+        overflow: hidden;
+        color: #5d7278;
+        font-size: 7.8px;
+        font-weight: 600;
+        line-height: 1.25;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .cw-heard.is-active {
+        color: #0b6b61;
+      }
+
+      @keyframes cwScanPulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55);
+        }
+
+        100% {
+          box-shadow: 0 0 0 9px rgba(245, 158, 11, 0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cw-chip-scan.is-pulsing {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cw-app">
+      <header class="cw-head">
+        <div class="cw-brand">
+          <span class="cw-logo" aria-hidden="true">A</span>
+          <strong>Trợ lý học tập</strong>
+        </div>
+        <span class="cw-pill" id="cw-mode">Micro: tắt</span>
+      </header>
+
+      <main class="cw-main" id="cw-main" aria-live="polite">
+        <div class="cw-topline">
+          <span class="cw-step" id="cw-step">Thẻ 1 / 4</span>
+          <span class="cw-swipe">vuốt ngang hoặc nói lệnh</span>
+        </div>
+        <h1 class="cw-title" id="cw-title"></h1>
+        <p class="cw-body" id="cw-body"></p>
+        <div class="cw-dots" id="cw-dots" aria-hidden="true"></div>
+      </main>
+
+      <div class="cw-quick" role="group" aria-label="Lệnh cảm ứng nhanh">
+        <button type="button" class="cw-chip cw-chip-scan" id="cw-scan" data-cmd="scan" aria-label="Gửi lệnh quét tập trung tới robot">
+          ◎ Quét tập trung
+        </button>
+        <button type="button" class="cw-chip" id="cw-prev" data-cmd="prev" aria-label="Thẻ trước">← Trước</button>
+        <button type="button" class="cw-chip cw-chip-primary" id="cw-next" data-cmd="next" aria-label="Thẻ tiếp theo">Tiếp →</button>
+      </div>
+
+      <footer class="cw-foot">
+        <button type="button" class="cw-mic" id="cw-mic" aria-pressed="false" aria-label="Bật hoặc tắt micro">
+          <svg width="11" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"></rect>
+            <path d="M5 11.5a7 7 0 0 0 14 0"></path>
+            <path d="M12 18.5V22"></path>
+          </svg>
+          <span id="cw-mic-label">Micro</span>
+        </button>
+        <div class="cw-mic-side">
+          <div class="cw-meter" aria-hidden="true"><i id="cw-level"></i></div>
+          <span class="cw-heard" id="cw-heard" role="status" aria-live="polite">Bật micro rồi nói “tiếp theo”</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        'use strict'
+
+        var CARDS = [
+          {
+            title: 'Sóng não là gì?',
+            body: 'Não tạo ra tín hiệu điện liên tục. Tốc độ rung của tín hiệu được chia thành các dải Delta, Theta, Alpha và Beta. Biểu đồ bên phải chỉ là mô phỏng trực quan.',
+          },
+          {
+            title: 'Alpha (8–12 Hz)',
+            body: 'Xuất hiện khi ta thư giãn và tập trung nhẹ. Hít thở đều 4–4–6 (hít 4 giây, giữ 4 giây, thở ra 6 giây) giúp trạng thái bình tĩnh rõ hơn.',
+          },
+          {
+            title: 'Theta (4–8 Hz)',
+            body: 'Gắn với trí nhớ và học tập. Thường quan sát thấy khi thư giãn sâu hoặc trước khi ngủ. Học theo từng đoạn ngắn giúp ghi nhớ tốt hơn.',
+          },
+          {
+            title: 'Beta (13–30 Hz)',
+            body: 'Tần số nhanh, liên quan tư duy logic và sự tập trung. Quá nhiều Beta dễ gây căng thẳng — hãy nghỉ ngắn và vươn vai khi thấy mệt.',
+          },
+        ]
+
+        var $ = function (id) {
+          return document.getElementById(id)
+        }
+
+        var index = 0
+        var micOn = false
+        var heardTimer = 0
+
+        function setHeard(text, active) {
+          var node = $('cw-heard')
+          node.textContent = text
+          node.title = text
+          node.classList.toggle('is-active', Boolean(active))
+          window.clearTimeout(heardTimer)
+          if (active) {
+            heardTimer = window.setTimeout(function () {
+              node.classList.remove('is-active')
+            }, 2400)
+          }
+        }
+
+        function render() {
+          var card = CARDS[index]
+          $('cw-title').textContent = card.title
+          $('cw-body').textContent = card.body
+          $('cw-step').textContent = 'Thẻ ' + (index + 1) + ' / ' + CARDS.length
+          var dots = $('cw-dots')
+          dots.innerHTML = ''
+          for (var i = 0; i < CARDS.length; i++) {
+            var dot = document.createElement('i')
+            if (i === index) dot.className = 'on'
+            dots.appendChild(dot)
+          }
+        }
+
+        function normalize(text) {
+          return String(text || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+        }
+
+        function nextCard() {
+          index = (index + 1) % CARDS.length
+          render()
+        }
+
+        function prevCard() {
+          index = (index - 1 + CARDS.length) % CARDS.length
+          render()
+        }
+
+        function sendToParent(command, raw) {
+          if (window.parent && window.parent !== window) {
+            try {
+              window.parent.postMessage(
+                { source: 'autismbot-companion', type: 'command', command: command, raw: raw || command },
+                '*',
+              )
+              return true
+            } catch (error) {
+              return false
+            }
+          }
+          return false
+        }
+
+        function pulseScanButton() {
+          var button = $('cw-scan')
+          button.classList.remove('is-pulsing')
+          void button.offsetWidth
+          button.classList.add('is-pulsing')
+        }
+
+        function handleCommand(command, rawText) {
+          if (command === 'scan') {
+            var sent = sendToParent('scan', rawText || 'quét tập trung')
+            pulseScanButton()
+            setHeard(
+              sent
+                ? rawText
+                  ? 'Nghe “' + rawText + '” → đã gửi lệnh quét tập trung tới robot'
+                  : 'Đã gửi lệnh quét tập trung tới góc phải robot'
+                : 'Mở trang này trong màn hình robot để gửi lệnh quét tập trung',
+              true,
+            )
+            return true
+          }
+          if (command === 'next' || command === 'home') {
+            if (command === 'home') index = 0
+            else nextCard()
+            render()
+            setHeard(rawText ? 'Nghe “' + rawText + '” → thẻ tiếp theo' : 'Thẻ tiếp theo', true)
+            return true
+          }
+          if (command === 'prev') {
+            prevCard()
+            render()
+            setHeard(rawText ? 'Nghe “' + rawText + '” → thẻ trước' : 'Thẻ trước', true)
+            return true
+          }
+          return false
+        }
+
+        function handleVoiceText(text) {
+          var normalized = ' ' + normalize(text) + ' '
+          var matched = ''
+          if (/quet|tap trung|scan|focus|chup hinh|chup anh/.test(normalized)) matched = 'scan'
+          else if (/quay lai|tro lai|truoc do|ve truoc|back|prev|previous/.test(normalized)) matched = 'prev'
+          else if (/tiep theo|tiep|next|sang the|ke tiep|sang phai/.test(normalized)) matched = 'next'
+          else if (/trang dau|bat dau|dau tien|home|first/.test(normalized)) matched = 'home'
+
+          if (matched) {
+            handleCommand(matched, String(text || '').trim())
+          } else {
+            setHeard('Nghe “' + text + '” — thử “tiếp theo”, “quay lại” hoặc “quét tập trung”', false)
+          }
+        }
+
+        // ---------------- touch / pointer controls ----------------
+        Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function (button) {
+          button.addEventListener('click', function () {
+            var command = button.getAttribute('data-cmd')
+            if (command === 'home') index = 0
+            handleCommand(command, '')
+            if (command === 'home') render()
+          })
+        })
+
+        // swipe left/right on the lesson card
+        var swipeStart = null
+        var mainNode = $('cw-main')
+        mainNode.addEventListener('pointerdown', function (event) {
+          if (event.pointerType === 'mouse' && event.button !== 0) return
+          swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId }
+        })
+        mainNode.addEventListener('pointerup', function (event) {
+          if (!swipeStart || swipeStart.id !== event.pointerId) return
+          var dx = event.clientX - swipeStart.x
+          var dy = event.clientY - swipeStart.y
+          swipeStart = null
+          if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(dy)) return
+          if (dx < 0) handleCommand('next', '')
+          else handleCommand('prev', '')
+        })
+        mainNode.addEventListener('pointercancel', function () {
+          swipeStart = null
+        })
+
+        // ---------------- microphone: level, claps + speech commands ----------------
+        var micStream = null
+        var audioCtx = null
+        var analyser = null
+        var sampleBuffer = null
+        var levelRaf = 0
+        var recognition = null
+        var speechWanted = false
+        var clapTimer = 0
+        var lastSpikeAt = 0
+        var quietSince = 0
+
+        function micErrorMessage(error) {
+          switch (error && error.name) {
+            case 'NotAllowedError':
+            case 'SecurityError':
+              return 'quyền micro bị từ chối'
+            case 'NotFoundError':
+            case 'DevicesNotFoundError':
+              return 'không tìm thấy micro'
+            case 'NotReadableError':
+              return 'micro đang bị ứng dụng khác chiếm dụng'
+            default:
+              return (error && error.message) || 'không rõ lỗi'
+          }
+        }
+
+        function setMicUI(on, modeText, modeClass) {
+          var button = $('cw-mic')
+          button.classList.toggle('is-on', Boolean(on))
+          button.setAttribute('aria-pressed', on ? 'true' : 'false')
+          $('cw-mic-label').textContent = on ? 'Đang nghe' : 'Micro'
+          var pill = $('cw-mode')
+          pill.textContent = modeText || (on ? 'Micro: bật' : 'Micro: tắt')
+          pill.classList.toggle('is-on', Boolean(on) && modeClass !== 'error')
+          pill.classList.toggle('is-error', modeClass === 'error')
+          if (!on) $('cw-level').style.width = '0%'
+        }
+
+        function levelLoop() {
+          if (!micOn || !analyser) return
+          analyser.getByteTimeDomainData(sampleBuffer)
+          var sum = 0
+          for (var i = 0; i < sampleBuffer.length; i++) {
+            var v = (sampleBuffer[i] - 128) / 128
+            sum += v * v
+          }
+          var rms = Math.sqrt(sum / sampleBuffer.length)
+          $('cw-level').style.width = Math.min(100, Math.round(rms * 360)) + '%'
+
+          var now = performance.now()
+          if (rms < 0.04) quietSince = now
+          if (rms > 0.24 && now - lastSpikeAt > 260 && quietSince && now - quietSince > 260) {
+            lastSpikeAt = now
+            quietSince = 0
+            if (clapTimer) {
+              window.clearTimeout(clapTimer)
+              clapTimer = 0
+              handleCommand('prev', 'vỗ tay 2 lần')
+            } else {
+              clapTimer = window.setTimeout(function () {
+                clapTimer = 0
+                handleCommand('next', 'vỗ tay 1 lần')
+              }, 650)
+            }
+          }
+          levelRaf = window.requestAnimationFrame(levelLoop)
+        }
+
+        function startRecognition() {
+          var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition
+          if (!SpeechRecognitionCtor) {
+            setHeard('Micro bật (đo âm lượng + vỗ tay). Trình duyệt không hỗ trợ nhận lệnh giọng nói.', true)
+            return
+          }
+          try {
+            var rec = new SpeechRecognitionCtor()
+            recognition = rec
+            speechWanted = true
+            rec.lang = 'vi-VN'
+            rec.continuous = true
+            rec.interimResults = false
+            rec.maxAlternatives = 1
+            rec.onresult = function (event) {
+              for (var i = event.resultIndex; i < event.results.length; i++) {
+                if (!event.results[i].isFinal) continue
+                var transcript = (event.results[i][0] && event.results[i][0].transcript) || ''
+                transcript = transcript.trim()
+                if (transcript) handleVoiceText(transcript)
+              }
+            }
+            rec.onerror = function (event) {
+              var code = event && event.error
+              if (code === 'not-allowed' || code === 'service-not-allowed') {
+                speechWanted = false
+                setHeard('Nhận dạng giọng nói bị chặn — hãy dùng vỗ tay hoặc nút cảm ứng.', false)
+              }
+            }
+            rec.onend = function () {
+              if (!micOn || !speechWanted || recognition !== rec) return
+              window.setTimeout(function () {
+                if (micOn && speechWanted && recognition === rec) {
+                  try {
+                    rec.start()
+                  } catch (error) {
+                    // already starting; onend will bring us back
+                  }
+                }
+              }, 350)
+            }
+            try {
+              rec.start()
+            } catch (error) {
+              // start can throw if called too quickly; onend/restart handles later turns
+            }
+          } catch (error) {
+            speechWanted = false
+            setHeard('Không khởi động được nhận dạng giọng nói — dùng vỗ tay hoặc nút cảm ứng.', false)
+          }
+        }
+
+        function stopRecognition() {
+          speechWanted = false
+          if (recognition) {
+            try {
+              recognition.abort()
+            } catch (error) {
+              // ignore
+            }
+            recognition = null
+          }
+        }
+
+        function stopMic() {
+          micOn = false
+          window.cancelAnimationFrame(levelRaf)
+          window.clearTimeout(clapTimer)
+          clapTimer = 0
+          stopRecognition()
+          if (micStream) {
+            micStream.getTracks().forEach(function (track) {
+              track.stop()
+            })
+            micStream = null
+          }
+          if (audioCtx) {
+            try {
+              audioCtx.close()
+            } catch (error) {
+              // ignore
+            }
+            audioCtx = null
+          }
+          analyser = null
+          sampleBuffer = null
+          setMicUI(false, 'Micro: tắt', '')
+          setHeard('Đã tắt micro — vẫn có thể chạm nút cảm ứng.', false)
+        }
+
+        async function startMic() {
+          if (micOn) return
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setMicUI(false, 'Micro: không hỗ trợ', 'error')
+            setHeard('Thiết bị không hỗ trợ micro — hãy dùng nút cảm ứng.', false)
+            return
+          }
+          setMicUI(false, 'Đang mở micro…', '')
+          setHeard('Đang xin quyền micro…', false)
+          try {
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+          } catch (error) {
+            setMicUI(false, 'Micro: lỗi', 'error')
+            setHeard('Không mở được micro: ' + micErrorMessage(error) + '. Vẫn dùng được nút cảm ứng.', false)
+            return
+          }
+          try {
+            var AudioCtor = window.AudioContext || window.webkitAudioContext
+            audioCtx = new AudioCtor()
+            if (audioCtx.state === 'suspended') {
+              try {
+                await audioCtx.resume()
+              } catch (error) {
+                // resumed later by a gesture if needed
+              }
+            }
+            var source = audioCtx.createMediaStreamSource(micStream)
+            analyser = audioCtx.createAnalyser()
+            analyser.fftSize = 1024
+            analyser.smoothingTimeConstant = 0.55
+            source.connect(analyser)
+            sampleBuffer = new Uint8Array(analyser.fftSize)
+            micOn = true
+            quietSince = performance.now()
+            setMicUI(true, 'Micro: bật', '')
+            setHeard('Micro bật · nói “tiếp theo”, “quay lại”, “quét tập trung” hoặc vỗ tay 1–2 lần.', true)
+            levelLoop()
+            startRecognition()
+          } catch (error) {
+            stopMic()
+            setMicUI(false, 'Micro: lỗi', 'error')
+            setHeard('Không xử lý được tín hiệu micro: ' + ((error && error.message) || 'lỗi không rõ') + '.', false)
+          }
+        }
+
+        $('cw-mic').addEventListener('click', function () {
+          if (micOn) stopMic()
+          else startMic()
+        })
+
+        // handy for automated checks and debugging in the console
+        window.__companion = {
+          handleCommand: handleCommand,
+          handleVoiceText: handleVoiceText,
+          getCardIndex: function () {
+            return index
+          },
+          isMicOn: function () {
+            return micOn
+          },
+        }
+
+        render()
+        setMicUI(false, 'Micro: tắt', '')
+        window.addEventListener('pagehide', stopMic)
+      })()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,429 @@
+// Local Voice-to-Action Agent & Real-time SSE Bridge (dev + preview server).
+// Provider chain:
+//   1. Gemini Function Calling (gemini-2.5-flash)
+//   2. Agnes 3.0 Flash fallback (https://apihub.agnes-ai.com/v1/chat/completions)
+//   3. Local Edge NLU fallback (offline)
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { VOICE_TOOL_SCHEMAS, validateToolCall, parseVoiceCommandLocal } from '../src/lib/voiceTools.js'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const envLocalPath = path.join(root, '.env.local')
+
+function loadEnvLocal() {
+  const env = {}
+  try {
+    const raw = fs.readFileSync(envLocalPath, 'utf8')
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith('#')) continue
+      const eq = trimmed.indexOf('=')
+      if (eq > 0) {
+        env[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim()
+      }
+    }
+  } catch {
+    // .env.local optional
+  }
+  return env
+}
+
+const sseClients = new Set()
+let latestUiState = null
+
+function sendJson(res, status, payload) {
+  res.statusCode = status
+  res.setHeader('Content-Type', 'application/json; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-store')
+  res.end(JSON.stringify(payload))
+}
+
+function broadcastEvent(eventName, data) {
+  const frame = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`
+  for (const client of sseClients) {
+    try {
+      client.write(frame)
+    } catch {
+      sseClients.delete(client)
+    }
+  }
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let bytes = 0
+    req.on('data', (chunk) => {
+      bytes += chunk.length
+      if (bytes > 256 * 1024) {
+        reject(new Error('Payload too large'))
+        req.destroy()
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+    req.on('error', reject)
+  })
+}
+
+function buildSystemPrompt(context) {
+  return [
+    'Bạn là trợ lý Robot học tập Toán (lớp 1-12) điều khiển giao diện Web bằng giọng nói.',
+    'Phân tích ý định tự nhiên của học sinh, gọi một hoặc nhiều công cụ (tool calling) phù hợp nhất để thao tác trên giao diện,',
+    'và trả lời ngắn gọn (1-2 câu) bằng tiếng Việt thân thiện để đọc qua loa.',
+    'Nếu học sinh nói câu ngoài phạm vi học tập/điều khiển giao diện (như thời tiết, tin tức...), KHÔNG gọi công cụ nào và lịch sự hướng dẫn lại.',
+    `Ngữ cảnh màn hình hiện tại: ${JSON.stringify(context || {})}`,
+  ].join(' ')
+}
+
+function stripAdditionalProps(schema) {
+  if (!schema || typeof schema !== 'object') return schema
+  const out = {}
+  for (const [k, v] of Object.entries(schema)) {
+    if (k === 'additionalProperties') continue
+    if (k === 'properties' && v && typeof v === 'object') {
+      out.properties = {}
+      for (const [pk, pv] of Object.entries(v)) {
+        out.properties[pk] = stripAdditionalProps(pv)
+      }
+    } else {
+      out[k] = v
+    }
+  }
+  return out
+}
+
+function summarizeValidatedCalls(validated) {
+  if (!validated.length) return 'Yêu cầu nằm ngoài phạm vi hỗ trợ.'
+  const parts = validated.map((tc) => {
+    if (tc.name === 'select_grade') return `Chuyển sang Toán lớp ${tc.args.grade}.`
+    if (tc.name === 'open_lesson') return `Mở chương ${tc.args.chapterIndex || 1} bài ${tc.args.lessonIndex || 1}.`
+    if (tc.name === 'open_exam') return tc.args.examIndex ? `Mở đề số ${tc.args.examIndex}.` : 'Mở kho đề kiểm tra.'
+    if (tc.name === 'submit_answer') return `Đã chọn đáp án ${tc.args.choice}.`
+    if (tc.name === 'next_question') return tc.args.direction === 'prev' ? 'Quay lại câu trước.' : 'Chuyển sang câu tiếp theo.'
+    if (tc.name === 'show_hint') return tc.args.visible === false ? 'Đã ẩn gợi ý.' : 'Đã mở gợi ý trên màn hình.'
+    if (tc.name === 'get_score') return 'Mở bảng điểm và thống kê.'
+    if (tc.name === 'reset_quiz') return 'Tạo bài luyện tập mới.'
+    return 'Đã thực hiện thao tác.'
+  })
+  return parts.join(' ')
+}
+
+async function callGeminiTools(text, context, history, apiKey) {
+  const functionDeclarations = VOICE_TOOL_SCHEMAS.map((t) => ({
+    name: t.name,
+    description: t.description,
+    parameters: stripAdditionalProps(t.parameters),
+  }))
+
+  const contents = []
+  if (Array.isArray(history)) {
+    for (const h of history.slice(-6)) {
+      if (!h?.content) continue
+      contents.push({
+        role: h.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: String(h.content) }],
+      })
+    }
+  }
+  contents.push({ role: 'user', parts: [{ text }] })
+
+  const resp = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: buildSystemPrompt(context) }] },
+        contents,
+        tools: [{ function_declarations: functionDeclarations }],
+        tool_config: { function_calling_config: { mode: 'AUTO' } },
+        generationConfig: { temperature: 0.2 },
+      }),
+    },
+  )
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '')
+    throw new Error(`Gemini HTTP ${resp.status}: ${errText.slice(0, 120)}`)
+  }
+
+  const data = await resp.json()
+  const parts = data.candidates?.[0]?.content?.parts || []
+  const validated = []
+  const validationErrors = []
+  const textParts = []
+
+  for (const part of parts) {
+    if (part.functionCall) {
+      const check = validateToolCall(part.functionCall.name, part.functionCall.args || {})
+      if (check.ok) validated.push({ name: check.name, args: check.args })
+      else validationErrors.push(check.error)
+    } else if (part.text) {
+      textParts.push(part.text.trim())
+    }
+  }
+
+  const replyText = textParts.join(' ').trim() || summarizeValidatedCalls(validated)
+  return {
+    ok: validated.length > 0 || !validationErrors.length,
+    outOfScope: validated.length === 0,
+    toolCalls: validated,
+    validationErrors,
+    replyText,
+  }
+}
+
+async function callOpenAiCompatTools({ endpoint, model, text, context, history, apiKey }) {
+  const tools = VOICE_TOOL_SCHEMAS.map((t) => ({
+    type: 'function',
+    function: {
+      name: t.name,
+      description: t.description,
+      parameters: t.parameters,
+    },
+  }))
+
+  const messages = [
+    { role: 'system', content: buildSystemPrompt(context) },
+    ...(Array.isArray(history) ? history.slice(-6) : []),
+    { role: 'user', content: text },
+  ]
+
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      tools,
+      tool_choice: 'auto',
+      temperature: 0.2,
+    }),
+  })
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '')
+    throw new Error(`${model} HTTP ${resp.status}: ${errText.slice(0, 120)}`)
+  }
+
+  const data = await resp.json()
+  const msg = data.choices?.[0]?.message || {}
+  const rawCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : []
+
+  const validated = []
+  const validationErrors = []
+  for (const tc of rawCalls) {
+    const fnName = tc.function?.name
+    let fnArgs = {}
+    try {
+      fnArgs = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {}
+    } catch {
+      validationErrors.push(`JSON tham số không hợp lệ cho ${fnName}`)
+      continue
+    }
+    const check = validateToolCall(fnName, fnArgs)
+    if (check.ok) validated.push({ name: check.name, args: check.args })
+    else validationErrors.push(check.error)
+  }
+
+  return {
+    ok: validated.length > 0 || !validationErrors.length,
+    outOfScope: validated.length === 0,
+    toolCalls: validated,
+    validationErrors,
+    replyText: msg.content?.trim() || summarizeValidatedCalls(validated),
+  }
+}
+
+function attachVoiceMiddleware(middlewares) {
+  middlewares.use((req, res, next) => {
+    const urlPath = (req.url || '').split('?')[0]
+
+    if (req.method === 'GET' && urlPath === '/api/voice/tools') {
+      sendJson(res, 200, { ok: true, count: VOICE_TOOL_SCHEMAS.length, tools: VOICE_TOOL_SCHEMAS })
+      return
+    }
+
+    if (req.method === 'GET' && urlPath === '/api/voice/state') {
+      sendJson(res, 200, { ok: true, state: latestUiState })
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/voice/state') {
+      ;(async () => {
+        try {
+          const raw = await readBody(req)
+          latestUiState = raw ? JSON.parse(raw) : null
+          sendJson(res, 200, { ok: true })
+        } catch (err) {
+          sendJson(res, 400, { ok: false, error: err?.message || 'Invalid state JSON' })
+        }
+      })()
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/voice/dispatch') {
+      ;(async () => {
+        try {
+          const raw = await readBody(req)
+          const body = raw ? JSON.parse(raw) : {}
+          const rawCalls = Array.isArray(body.toolCalls) ? body.toolCalls : []
+          const validated = []
+          const validationErrors = []
+          for (const tc of rawCalls) {
+            const check = validateToolCall(tc.name, tc.args || {})
+            if (check.ok) validated.push({ name: check.name, args: check.args })
+            else validationErrors.push(check.error)
+          }
+          if (validationErrors.length && !validated.length) {
+            sendJson(res, 400, { ok: false, error: validationErrors.join('; ') })
+            return
+          }
+          broadcastEvent('tool_calls', {
+            source: body.source || 'mcp',
+            toolCalls: validated,
+            replyText: body.replyText || '',
+            speakText: body.speakText || '',
+            ts: Date.now(),
+          })
+          sendJson(res, 200, { ok: true, dispatched: validated.length, toolCalls: validated })
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: err?.message || 'Dispatch error' })
+        }
+      })()
+      return
+    }
+
+    if (req.method === 'GET' && urlPath === '/api/voice/events') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+      })
+      res.write(`event: connected\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`)
+      sseClients.add(res)
+      const keepAlive = setInterval(() => {
+        try {
+          res.write(': ping\n\n')
+        } catch {
+          clearInterval(keepAlive)
+          sseClients.delete(res)
+        }
+      }, 25000)
+      req.on('close', () => {
+        clearInterval(keepAlive)
+        sseClients.delete(res)
+      })
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/voice/agent') {
+      ;(async () => {
+        const t0 = Date.now()
+        try {
+          const raw = await readBody(req)
+          const body = raw ? JSON.parse(raw) : {}
+          const text = String(body.text || '').trim()
+          const context = body.context || {}
+          if (context && typeof context === 'object') latestUiState = context
+          const history = body.history || []
+          const envLocal = loadEnvLocal()
+          const userKey = String(body.apiKey || '').trim()
+
+          const geminiKey =
+            (userKey.startsWith('AIza') ? userKey : '') ||
+            process.env.GEMINI_API_KEY ||
+            envLocal.GEMINI_API_KEY ||
+            ''
+          const agnesKey = process.env.AGNES_API_KEY || envLocal.AGNES_API_KEY || ''
+
+          if (!text) {
+            sendJson(res, 400, { ok: false, error: 'Thiếu văn bản đầu vào (STT text).' })
+            return
+          }
+
+          let result = null
+          let mode = 'local-edge-nlu'
+          const errors = []
+
+          // 1. Primary: Gemini Function Calling
+          if (geminiKey) {
+            try {
+              result = await callGeminiTools(text, context, history, geminiKey)
+              mode = 'gemini-2.5-flash'
+            } catch (err) {
+              errors.push(err.message)
+            }
+          }
+
+          // 2. Fallback 1: Agnes 3.0 Flash Tool Calling
+          if (!result && agnesKey) {
+            try {
+              result = await callOpenAiCompatTools({
+                endpoint: 'https://apihub.agnes-ai.com/v1/chat/completions',
+                model: 'agnes-3.0-flash',
+                text,
+                context,
+                history,
+                apiKey: agnesKey,
+              })
+              mode = 'agnes-3.0-flash'
+            } catch (err) {
+              errors.push(err.message)
+            }
+          }
+
+          // 3. Fallback 2: Local Edge NLU
+          if (!result) {
+            result = parseVoiceCommandLocal(text, context)
+            if (errors.length) result.fallbackReason = errors.join(' | ')
+            mode = errors.length ? 'local-fallback' : 'local-edge-nlu'
+          }
+
+          const llmMs = Date.now() - t0
+          const payload = {
+            ...result,
+            mode,
+            llmMs,
+            timestamp: new Date().toISOString(),
+            inputText: text,
+          }
+
+          if (payload.toolCalls?.length) {
+            broadcastEvent('tool_calls', {
+              toolCalls: payload.toolCalls,
+              replyText: payload.replyText,
+              mode,
+              ts: Date.now(),
+            })
+          }
+
+          sendJson(res, 200, payload)
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: err?.message || 'Lỗi xử lý Voice Agent.' })
+        }
+      })()
+      return
+    }
+
+    next()
+  })
+}
+
+export function voiceAgentPlugin() {
+  return {
+    name: 'voice-agent-api',
+    configureServer(server) {
+      attachVoiceMiddleware(server.middlewares)
+    },
+    configurePreviewServer(server) {
+      attachVoiceMiddleware(server.middlewares)
+    },
+  }
+}

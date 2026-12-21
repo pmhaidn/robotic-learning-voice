@@ -1,0 +1,2 @@
+# Script bảo trì: chỉ chạy bằng dòng lệnh trong container, không chạy qua web
+Require all denied

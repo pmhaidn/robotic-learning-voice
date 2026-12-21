@@ -1,0 +1,1301 @@
+{
+ "intro": "Chào bạn! Chúng tôi đang thực hiện nghiên cứu về học thích ứng trong giáo dục đại học. Phiếu không phải bài kiểm tra, không có câu trả lời đúng hay sai. Thông tin của bạn được bảo mật và chỉ dùng cho mục đích nghiên cứu. Việc tham gia là tự nguyện, bạn có thể dừng bất cứ lúc nào. Xin cảm ơn bạn!",
+ "desc": "Hệ thống học tập thích ứng là một chức năng gắn vào LMS mà bạn đang dùng. Dựa trên kết quả bài làm và cách bạn học trên LMS, hệ thống có thể: (1) gợi ý nội dung và bài tập phù hợp với mức hiện tại của bạn; (2) đưa gợi ý, phản hồi và cảnh báo khi bạn gặp khó khăn hoặc chậm tiến độ; (3) cho bạn bỏ qua phần luyện tập đã thành thạo hoặc điều chỉnh tiến độ trong giới hạn của học phần. Bạn được xem hồ sơ học tập mà hệ thống ghi nhận, và được điều chỉnh hoặc từ chối các đề xuất không bắt buộc mà không bị trừ điểm. Nếu gặp khó khăn khi sử dụng, bạn liên hệ kênh hỗ trợ của học phần (giảng viên hoặc bộ phận hỗ trợ LMS của trường). Giảng viên vẫn theo dõi và hỗ trợ bạn như bình thường. Hệ thống này chưa được triển khai ở học phần của bạn; các câu A7, A8 hỏi về mong muốn và dự định của bạn.",
+ "bg": [
+  {
+   "n": 1,
+   "q": "Trường, Khoa/Ngành",
+   "opts": []
+  },
+  {
+   "n": 2,
+   "q": "Tuổi",
+   "opts": [
+    "18–19",
+    "20–21",
+    "22–23",
+    "24 trở lên"
+   ]
+  },
+  {
+   "n": 3,
+   "q": "Giới tính",
+   "opts": [
+    "Nam",
+    "Nữ",
+    "Khác/Không muốn trả lời"
+   ]
+  },
+  {
+   "n": 4,
+   "q": "Năm học",
+   "opts": [
+    "Năm 1",
+    "Năm 2",
+    "Năm 3",
+    "Năm 4 trở lên"
+   ]
+  },
+  {
+   "n": 5,
+   "q": "Phương thức trúng tuyển",
+   "opts": [
+    "Điểm thi tốt nghiệp THPT",
+    "Học bạ",
+    "Đánh giá năng lực/đánh giá tư duy",
+    "Xét tuyển thẳng, kết hợp chứng chỉ",
+    "Khác"
+   ]
+  },
+  {
+   "n": 6,
+   "q": "Điểm trúng tuyển (quy về thang 30)",
+   "opts": [
+    "Dưới 18",
+    "18–21,99",
+    "22–24,99",
+    "25–27,99",
+    "Từ 28 trở lên"
+   ]
+  },
+  {
+   "n": 7,
+   "q": "Điểm trung bình tích lũy (thang 4)",
+   "opts": [
+    "< 2,0",
+    "2,0–2,49",
+    "2,5–3,19",
+    "3,2–3,59",
+    "≥ 3,6"
+   ]
+  },
+  {
+   "n": 8,
+   "q": "Thiết bị chính dùng để học trực tuyến",
+   "opts": [
+    "Máy tính xách tay/để bàn",
+    "Điện thoại",
+    "Máy tính bảng"
+   ]
+  },
+  {
+   "n": 9,
+   "q": "Chất lượng kết nối Internet khi học",
+   "opts": [
+    "Rất kém",
+    "Kém",
+    "Trung bình",
+    "Tốt",
+    "Rất tốt"
+   ]
+  },
+  {
+   "n": 10,
+   "q": "Số học phần bạn đã học có sử dụng LMS (Moodle, Canvas, MS Teams, Google Classroom)",
+   "opts": [
+    "0",
+    "1–2",
+    "3–5",
+    "> 5"
+   ]
+  },
+  {
+   "n": 11,
+   "q": "Thời gian trung bình mỗi tuần bạn học trên môi trường số",
+   "opts": [
+    "< 2 giờ",
+    "2–5 giờ",
+    "6–10 giờ",
+    "> 10 giờ"
+   ]
+  },
+  {
+   "n": 12,
+   "q": "Thời gian làm thêm mỗi tuần",
+   "opts": [
+    "Không",
+    "< 10 giờ",
+    "10–20 giờ",
+    "> 20 giờ"
+   ]
+  },
+  {
+   "n": 13,
+   "q": "Khung giờ bạn thường học trực tuyến",
+   "opts": [
+    "Sáng",
+    "Chiều",
+    "Tối",
+    "Đêm khuya"
+   ]
+  },
+  {
+   "n": 14,
+   "q": "Bạn có đồng ý để nghiên cứu liên kết câu trả lời này với dữ liệu học tập trên LMS (nhật ký truy cập, điểm kiểm tra, qua mã sinh viên đã mã hóa) để xây dựng mô hình người học không?",
+   "opts": [
+    "Đồng ý",
+    "Không đồng ý"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "code": "A1.1",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KTDV",
+   "scale": "agree",
+   "text": "Trước khi bắt đầu học phần này, tôi đã có các kiến thức tiên quyết nêu ở trên ở mức đủ để tiếp cận nội dung học."
+  },
+  {
+   "code": "A1.2",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KTDV",
+   "scale": "agree",
+   "text": "Tôi có thể vận dụng các kiến thức tiên quyết nêu ở trên để giải những bài tập cơ bản thuộc các kiến thức đó (ví dụ dạng bài trong bài kiểm tra đầu vào)."
+  },
+  {
+   "code": "A1.3",
+   "sec": "A1",
+   "rev": true,
+   "na": false,
+   "hint": "",
+   "sub": "KTDV",
+   "scale": "agree",
+   "text": "Khi bắt đầu học phần, tôi còn thiếu một số kiến thức cơ bản cần thiết để theo kịp nội dung học."
+  },
+  {
+   "code": "A1.4",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TD",
+   "scale": "agree",
+   "text": "Tôi có thể phân tích một vấn đề học tập thành các phần nhỏ để tìm cách giải quyết."
+  },
+  {
+   "code": "A1.5",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TD",
+   "scale": "agree",
+   "text": "Tôi có thể đánh giá tính hợp lý của thông tin và lập luận trong tài liệu học tập."
+  },
+  {
+   "code": "A1.6",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TD",
+   "scale": "agree",
+   "text": "Khi tiếp cận một nội dung mới của học phần, tôi có thể chỉ ra nội dung đó liên quan thế nào với kiến thức tôi đã học trước đó."
+  },
+  {
+   "code": "A1.7",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "XLTT",
+   "scale": "agree",
+   "text": "Tôi có thể xác định những ý chính khi tiếp cận một nội dung học tập mới."
+  },
+  {
+   "code": "A1.8",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "XLTT",
+   "scale": "agree",
+   "text": "Khi cần, tôi có thể tự chuyển thông tin trong tài liệu học tập sang dạng khác (bảng, sơ đồ, ví dụ) để hiểu rõ hơn."
+  },
+  {
+   "code": "A1.9",
+   "sec": "A1",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "XLTT",
+   "scale": "agree",
+   "text": "Khi đọc một tài liệu học tập, tôi có thể liên kết thông tin ở những phần khác nhau để hiểu nội dung tổng thể."
+  },
+  {
+   "code": "A2.1",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Hoạt động học",
+   "scale": "abc",
+   "text": "Khi học một nội dung mới trên LMS, tôi thích…",
+   "opts": [
+    "làm thử bài tập ngay",
+    "đọc phần giải thích trước",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.2",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Hoạt động học",
+   "scale": "abc",
+   "text": "Với bài tập thực hành trực tuyến có thể làm cá nhân hoặc theo nhóm, tôi thích làm…",
+   "opts": [
+    "cùng nhóm",
+    "một mình",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.3",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Hoạt động học",
+   "scale": "abc",
+   "text": "Để củng cố bài, tôi thích…",
+   "opts": [
+    "làm quiz tương tác",
+    "tự tóm tắt, ghi chép",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.4",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Dạng học liệu",
+   "scale": "abc",
+   "text": "Với nội dung khó, tôi thích học liệu có…",
+   "opts": [
+    "sơ đồ, hình minh họa",
+    "văn bản giải thích",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.5",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Dạng học liệu",
+   "scale": "abc",
+   "text": "Khi gặp khái niệm mới, tôi thích xem…",
+   "opts": [
+    "ví dụ, tình huống trước",
+    "định nghĩa, nguyên lý trước",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.6",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Dạng học liệu",
+   "scale": "abc",
+   "text": "Khi ôn một chủ đề, tôi thích dùng…",
+   "opts": [
+    "video ngắn có lời giảng",
+    "tài liệu văn bản cùng nội dung",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.7",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Điều hướng",
+   "scale": "abc",
+   "text": "Khi học trên LMS, tôi thích…",
+   "opts": [
+    "đi theo thứ tự hệ thống đề xuất",
+    "tự chọn thứ tự các phần",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.8",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Điều hướng",
+   "scale": "abc",
+   "text": "Khi bắt đầu một chương, tôi thích…",
+   "opts": [
+    "xem sơ đồ tổng quan cả chương rồi mới học từng phần",
+    "học lần lượt từng phần, xem tổng quan ở cuối",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.9",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Điều hướng",
+   "scale": "abc",
+   "text": "Khi đã đạt yêu cầu bài kiểm tra của một phần, tôi thích…",
+   "opts": [
+    "chuyển ngay sang phần tiếp theo",
+    "xem thêm ví dụ mở rộng rồi mới chuyển",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.10",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Cấu trúc học liệu",
+   "scale": "abc",
+   "text": "Tôi thích nội dung một chủ đề được chia thành…",
+   "opts": [
+    "nhiều phần ngắn, từng bước",
+    "ít phần dài, trọn chủ đề",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.11",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Cấu trúc học liệu",
+   "scale": "abc",
+   "text": "Với bài tập lớn có độ khó vừa sức tôi, tôi thích…",
+   "opts": [
+    "có mốc nhỏ và hướng dẫn từng bước",
+    "chỉ có yêu cầu cuối, tự lập kế hoạch",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A2.12",
+   "sec": "A2",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "Cấu trúc học liệu",
+   "scale": "abc",
+   "text": "Khi làm sai một bài luyện tập không tính điểm, ở lần phản hồi đầu tiên tôi thích nhận…",
+   "opts": [
+    "gợi ý từng bước",
+    "lời giải đầy đủ để tự đối chiếu",
+    "Không ưu tiên"
+   ]
+  },
+  {
+   "code": "A3.1",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Truy cập LMS để học nội dung (xem học liệu, làm bài) ngoài giờ lên lớp.",
+   "label": "Tần suất học",
+   "log": "Số phiên có hoạt động học mỗi tuần (không tính lượt đăng nhập không có hoạt động), chuẩn hóa theo số hoạt động được giao"
+  },
+  {
+   "code": "A3.2",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Hoàn thành các hoạt động học đã bắt đầu trên LMS (bài đọc, video, bài tập), dù trong một hay nhiều lần học.",
+   "label": "Hoàn thành hoạt động đã bắt đầu",
+   "log": "Tỷ lệ hoạt động đã mở đạt điều kiện hoàn thành cài trên LMS (ví dụ nộp bài, xem đủ thời lượng video, đánh dấu hoàn thành bài đọc)"
+  },
+  {
+   "code": "A3.3",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Dành thời gian học trên LMS vào nhiều ngày khác nhau trong tuần.",
+   "label": "Tính đều đặn",
+   "log": "Số ngày có hoạt động học trên số ngày khả dụng trong cùng cửa sổ 4 tuần (trừ ngày nghỉ theo lịch)"
+  },
+  {
+   "code": "A3.4",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Xem hết các video bài giảng bắt buộc được giao.",
+   "label": "Hoàn thành học liệu",
+   "log": "Tỷ lệ video bắt buộc xem hết theo điều kiện hoàn thành của LMS"
+  },
+  {
+   "code": "A3.5",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Ôn lại phần làm sai trước khi làm lại một bài quiz trực tuyến được phép làm lại.",
+   "label": "Tương tác với học liệu",
+   "log": "Số lượt làm lại có ôn tập xen giữa và mức tăng điểm, trên số quiz cho phép làm lại"
+  },
+  {
+   "code": "A3.6",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Đăng bài hoặc trả lời trên diễn đàn thảo luận của LMS khi có chủ đề thảo luận được mở.",
+   "label": "Tương tác với người học",
+   "log": "Số bài đăng, trả lời trên số chủ đề được mở"
+  },
+  {
+   "code": "A3.7",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Sau khi nhận phản hồi về một bài làm, xem lại phần chưa đạt trước khi làm nhiệm vụ tiếp theo.",
+   "label": "Sử dụng phản hồi",
+   "log": "Lượt xem phản hồi hoặc học liệu liên quan trước nhiệm vụ tiếp theo; lượt nộp lại (nếu được phép) lấy riêng từ nhật ký"
+  },
+  {
+   "code": "A3.8",
+   "sec": "A3",
+   "rev": false,
+   "na": true,
+   "hint": "",
+   "sub": "DDHV",
+   "scale": "freq",
+   "text": "Hoàn thành các hoạt động học tập trên LMS đúng hạn.",
+   "label": "Hoàn thành đúng hạn",
+   "log": "Tỷ lệ hoạt động hoàn thành trước hạn trên số hoạt động có hạn (hạn tính theo gia hạn chính thức nếu có)"
+  },
+  {
+   "code": "A4.1",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DCNT",
+   "scale": "agree",
+   "text": "Tôi học học phần này vì muốn hiểu sâu những điều mới."
+  },
+  {
+   "code": "A4.2",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DCNT",
+   "scale": "agree",
+   "text": "Tôi học học phần này vì muốn tự mình giải quyết được những nội dung khó."
+  },
+  {
+   "code": "A4.3",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DCNT",
+   "scale": "agree",
+   "text": "Tôi muốn khám phá những nội dung học tập có tính thử thách để mở rộng hiểu biết của mình."
+  },
+  {
+   "code": "A4.4",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DCBN",
+   "scale": "agree",
+   "text": "Tôi nỗ lực học tập để đạt được kết quả đánh giá tốt."
+  },
+  {
+   "code": "A4.5",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DCBN",
+   "scale": "agree",
+   "text": "Sự công nhận của những người quan trọng đối với tôi là một lý do khiến tôi cố gắng học tập."
+  },
+  {
+   "code": "A4.6",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DCBN",
+   "scale": "agree",
+   "text": "Tôi cố gắng đạt điểm cao để nhận được những phần thưởng hoặc lợi ích bên ngoài gắn với kết quả học tập (ví dụ học bổng, cơ hội việc làm)."
+  },
+  {
+   "code": "A4.7",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "GTNV",
+   "scale": "agree",
+   "text": "Kiến thức và kỹ năng của học phần này có ích cho định hướng nghề nghiệp của tôi."
+  },
+  {
+   "code": "A4.8",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "GTNV",
+   "scale": "agree",
+   "text": "Nội dung học phần này có ý nghĩa đối với mục tiêu học tập của tôi."
+  },
+  {
+   "code": "A4.9",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "GTNV",
+   "scale": "agree",
+   "text": "Việc hoàn thành tốt các nhiệm vụ trong học phần này là quan trọng đối với tôi."
+  },
+  {
+   "code": "A4.10",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "THQ",
+   "scale": "agree",
+   "text": "Tôi tin mình có thể hoàn thành tốt các nhiệm vụ học tập sắp tới của học phần này."
+  },
+  {
+   "code": "A4.11",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "THQ",
+   "scale": "agree",
+   "text": "Tôi tin mình có thể hiểu được những nội dung khó sẽ học trong các tuần tới."
+  },
+  {
+   "code": "A4.12",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "THQ",
+   "scale": "agree",
+   "text": "Khi gặp bài tập khó trong thời gian tới, tôi tin mình sẽ tìm được cách giải quyết."
+  },
+  {
+   "code": "A4.13",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CD",
+   "scale": "agree",
+   "text": "Tôi chủ động tìm hiểu nội dung bài học trước khi giảng viên yêu cầu."
+  },
+  {
+   "code": "A4.14",
+   "sec": "A4",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CD",
+   "scale": "agree",
+   "text": "Ngoài học liệu được giao, tôi tự tìm thêm nguồn học liệu để mở rộng hiểu biết."
+  },
+  {
+   "code": "A4.15",
+   "sec": "A4",
+   "rev": false,
+   "na": true,
+   "hint": "Chọn Không áp dụng nếu học phần không cho lựa chọn.",
+   "sub": "CD",
+   "scale": "agree",
+   "text": "Khi có quyền lựa chọn cách thực hiện nhiệm vụ, tôi chủ động cân nhắc phương án phù hợp với mục tiêu học tập của mình."
+  },
+  {
+   "code": "A5.1",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DMT",
+   "scale": "agree",
+   "text": "Trước khi làm bài, tôi xác định rõ những yêu cầu mà bài làm của mình cần đạt (theo đề bài hoặc tiêu chí chấm)."
+  },
+  {
+   "code": "A5.2",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DMT",
+   "scale": "agree",
+   "text": "Tôi đặt mục tiêu học tập cho từng tuần của học phần."
+  },
+  {
+   "code": "A5.3",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DMT",
+   "scale": "agree",
+   "text": "Tôi đặt mục tiêu cụ thể cho từng buổi học trực tuyến (ví dụ hoàn thành một bài, nắm một khái niệm)."
+  },
+  {
+   "code": "A5.4",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CTMT",
+   "scale": "agree",
+   "text": "Tôi chọn nơi học tránh được xao nhãng."
+  },
+  {
+   "code": "A5.5",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CTMT",
+   "scale": "agree",
+   "text": "Khi học trực tuyến, tôi hạn chế các nguồn gây xao nhãng trên thiết bị (thông báo, mạng xã hội, trang không liên quan)."
+  },
+  {
+   "code": "A5.6",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CTMT",
+   "scale": "agree",
+   "text": "Tôi chọn học vào khung giờ mình tập trung tốt nhất."
+  },
+  {
+   "code": "A5.7",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CLNV",
+   "scale": "agree",
+   "text": "Tôi chọn cách học phù hợp với từng loại nhiệm vụ (đọc hiểu, giải bài, thực hành)."
+  },
+  {
+   "code": "A5.8",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CLNV",
+   "scale": "agree",
+   "text": "Tôi chuẩn bị câu hỏi trước khi tham gia thảo luận trực tuyến."
+  },
+  {
+   "code": "A5.9",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CLNV",
+   "scale": "agree",
+   "text": "Tôi dùng các cách khác nhau (tóm tắt, sơ đồ, ví dụ) để hiểu các nội dung khó."
+  },
+  {
+   "code": "A5.10",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "QLTG",
+   "scale": "agree",
+   "text": "Tôi dành ra những khoảng thời gian định trước trong tuần để học trực tuyến."
+  },
+  {
+   "code": "A5.11",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "QLTG",
+   "scale": "agree",
+   "text": "Tôi thực hiện đúng lịch học mà mình đã đặt ra."
+  },
+  {
+   "code": "A5.12",
+   "sec": "A5",
+   "rev": true,
+   "na": false,
+   "hint": "",
+   "sub": "QLTG",
+   "scale": "agree",
+   "text": "Tôi thường để đến sát hạn mới bắt đầu làm bài."
+  },
+  {
+   "code": "A5.13",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TKHT",
+   "scale": "agree",
+   "text": "Tôi tìm bạn học am hiểu để hỏi khi cần."
+  },
+  {
+   "code": "A5.14",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TKHT",
+   "scale": "agree",
+   "text": "Khi gặp khó khăn, tôi chủ động liên hệ giảng viên qua các kênh mà học phần cung cấp (LMS, email, tin nhắn hoặc trực tiếp)."
+  },
+  {
+   "code": "A5.15",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TKHT",
+   "scale": "agree",
+   "text": "Tôi chia sẻ khó khăn với bạn cùng lớp để cùng tìm cách giải quyết."
+  },
+  {
+   "code": "A5.16",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TDG",
+   "scale": "agree",
+   "text": "Sau mỗi bài học, tôi tự kiểm tra xem mình đã hiểu đến đâu (ví dụ thử tóm tắt lại mà không nhìn tài liệu)."
+  },
+  {
+   "code": "A5.17",
+   "sec": "A5",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "TDG",
+   "scale": "agree",
+   "text": "Tôi tự đặt câu hỏi về nội dung đã học để kiểm tra mức độ hiểu của mình."
+  },
+  {
+   "code": "A5.18",
+   "sec": "A5",
+   "rev": false,
+   "na": true,
+   "hint": "Chọn Không áp dụng nếu học phần chưa cung cấp tiêu chí đánh giá.",
+   "sub": "TDG",
+   "scale": "agree",
+   "text": "Tôi đối chiếu kết quả bài làm với tiêu chí đánh giá để biết mình đã đạt yêu cầu chưa."
+  },
+  {
+   "code": "A6.1",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy hứng thú khi tìm hiểu nội dung bài học.",
+   "label": "Hứng thú"
+  },
+  {
+   "code": "A6.2",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy vui thích khi khám phá được điều mới trong học phần.",
+   "label": "Vui thích"
+  },
+  {
+   "code": "A6.3",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy hào hứng khi tham gia các hoạt động học tập.",
+   "label": "Hào hứng"
+  },
+  {
+   "code": "A6.4",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy hài lòng khi nhận thấy mình hiểu bài tốt hơn.",
+   "label": "Hài lòng"
+  },
+  {
+   "code": "A6.5",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy tự hào khi hoàn thành tốt nhiệm vụ học tập.",
+   "label": "Tự hào"
+  },
+  {
+   "code": "A6.6",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTIC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy lo lắng khi thực hiện bài kiểm tra hoặc nhiệm vụ được đánh giá.",
+   "label": "Lo lắng"
+  },
+  {
+   "code": "A6.7",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTIC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy căng thẳng khi không theo kịp tiến độ học tập.",
+   "label": "Căng thẳng"
+  },
+  {
+   "code": "A6.8",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTIC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy thất vọng khi kết quả học tập thấp hơn mong đợi.",
+   "label": "Thất vọng"
+  },
+  {
+   "code": "A6.9",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXTIC",
+   "scale": "freq",
+   "text": "Tôi cảm thấy chán nản khi nội dung học tập không phù hợp với khả năng của mình.",
+   "label": "Chán nản"
+  },
+  {
+   "code": "A6.10",
+   "sec": "A6",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "CXXH",
+   "scale": "freq",
+   "text": "Tôi cảm thấy cô đơn khi học tập trên môi trường số.",
+   "label": "Cô đơn"
+  },
+  {
+   "code": "A7.1",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần được gợi ý nội dung học tập phù hợp với mức độ kiến thức hiện tại của mình.",
+   "label": "Nội dung"
+  },
+  {
+   "code": "A7.2",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần có khả năng chuyển nhanh qua phần luyện tập của những nội dung đã thành thạo, trong giới hạn học phần cho phép, để tập trung vào nội dung mới.",
+   "label": "Nội dung"
+  },
+  {
+   "code": "A7.3",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần được cung cấp những dạng học liệu khác nhau để lựa chọn cách tiếp cận phù hợp với nhiệm vụ học tập.",
+   "label": "Nội dung"
+  },
+  {
+   "code": "A7.4",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần được giao bài tập có mức độ khó phù hợp với kết quả học tập hiện tại.",
+   "label": "Nhiệm vụ"
+  },
+  {
+   "code": "A7.5",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần có cơ hội lựa chọn hình thức thực hiện nhiệm vụ phù hợp với mục tiêu và điều kiện học tập của mình.",
+   "label": "Nhiệm vụ"
+  },
+  {
+   "code": "A7.6",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần được điều chỉnh mức độ hướng dẫn khi khả năng thực hiện nhiệm vụ của mình thay đổi.",
+   "label": "Nhiệm vụ"
+  },
+  {
+   "code": "A7.7a",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCHT",
+   "scale": "need",
+   "text": "Tôi cần hệ thống đưa ra gợi ý ngay trong lúc làm nhiệm vụ khi tôi gặp khó khăn, bên cạnh hỗ trợ của giảng viên.",
+   "label": "Hỗ trợ tự động: gợi ý"
+  },
+  {
+   "code": "A7.7b",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCHT",
+   "scale": "need",
+   "text": "Tôi cần nhận được phản hồi ngay sau khi nộp bài luyện tập để biết mình cần cải thiện điểm nào.",
+   "label": "Hỗ trợ tự động: phản hồi"
+  },
+  {
+   "code": "A7.8",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCHT",
+   "scale": "need",
+   "text": "Tôi cần hệ thống cảnh báo khi kết quả bài làm hoặc mức hoàn thành nhiệm vụ cho thấy tôi có nguy cơ không đạt yêu cầu.",
+   "label": "Hỗ trợ tự động: cảnh báo"
+  },
+  {
+   "code": "A7.9",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCHT",
+   "scale": "need",
+   "text": "Tôi cần được giảng viên hỗ trợ khi những khó khăn học tập kéo dài chưa được giải quyết.",
+   "label": "Hỗ trợ của giảng viên"
+  },
+  {
+   "code": "A7.10a",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần được xem xét điều chỉnh thời hạn hoàn thành nhiệm vụ, theo quy định của học phần, khi tiến độ học tập của mình chậm hơn kế hoạch.",
+   "label": "Tiến độ: thời hạn"
+  },
+  {
+   "code": "A7.10b",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "need",
+   "text": "Tôi cần được chia nhiệm vụ học tập thành những mốc nhỏ để dễ theo dõi tiến độ.",
+   "label": "Tiến độ: mốc nhỏ"
+  },
+  {
+   "code": "A7.11",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "MBKS",
+   "scale": "agree",
+   "text": "Tôi muốn được xem thông tin về điểm mạnh, điểm cần cải thiện và tiến bộ học tập mà hệ thống ghi nhận về mình, kèm minh chứng làm căn cứ (bài làm, điểm).",
+   "label": "Minh bạch"
+  },
+  {
+   "code": "A7.12",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "MBKS",
+   "scale": "agree",
+   "text": "Tôi muốn có quyền điều chỉnh các đề xuất không bắt buộc của hệ thống về học liệu, nhiệm vụ hoặc tiến độ (ví dụ đổi dạng học liệu, đổi thứ tự, dời thời điểm).",
+   "label": "Kiểm soát: điều chỉnh"
+  },
+  {
+   "code": "A7.13",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "MBKS",
+   "scale": "agree",
+   "text": "Tôi muốn có quyền từ chối một đề xuất học tập không bắt buộc của hệ thống mà không bị trừ điểm.",
+   "label": "Kiểm soát: từ chối"
+  },
+  {
+   "code": "A7.14",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCHT",
+   "scale": "agree",
+   "text": "Nhìn chung, tôi cần được hỗ trợ kịp thời khi gặp khó khăn trong quá trình học tập.",
+   "label": "Tổng quát"
+  },
+  {
+   "code": "A7.15",
+   "sec": "A7",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "NCDC",
+   "scale": "agree",
+   "text": "Nhìn chung, tôi cần nội dung, nhiệm vụ và tiến độ học tập được điều chỉnh cho phù hợp với bản thân.",
+   "label": "Tổng quát"
+  },
+  {
+   "code": "A8.1",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KVHQ",
+   "scale": "agree",
+   "text": "Hệ thống học tập thích ứng sẽ giúp tôi học hiệu quả hơn."
+  },
+  {
+   "code": "A8.2",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KVHQ",
+   "scale": "agree",
+   "text": "Hệ thống học tập thích ứng sẽ giúp tôi tập trung vào những nội dung mình chưa nắm vững."
+  },
+  {
+   "code": "A8.3",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KVHQ",
+   "scale": "agree",
+   "text": "Tôi kỳ vọng hệ thống học tập thích ứng sẽ giúp tôi cải thiện kết quả học tập."
+  },
+  {
+   "code": "A8.4",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KVNL",
+   "scale": "agree",
+   "text": "Tôi nghĩ việc học cách sử dụng hệ thống sẽ dễ dàng với tôi."
+  },
+  {
+   "code": "A8.5",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KVNL",
+   "scale": "agree",
+   "text": "Tương tác với hệ thống sẽ rõ ràng, dễ hiểu."
+  },
+  {
+   "code": "A8.6",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "KVNL",
+   "scale": "agree",
+   "text": "Tôi sẽ nhanh chóng thành thạo hệ thống."
+  },
+  {
+   "code": "A8.7",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "AHXH",
+   "scale": "agree",
+   "text": "Nếu hệ thống được triển khai, tôi nghĩ giảng viên của tôi sẽ ủng hộ việc tôi sử dụng hệ thống học tập thích ứng."
+  },
+  {
+   "code": "A8.8",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "AHXH",
+   "scale": "agree",
+   "text": "Những người có ý kiến quan trọng đối với việc học của tôi sẽ ủng hộ tôi sử dụng hệ thống học tập thích ứng."
+  },
+  {
+   "code": "A8.9",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "AHXH",
+   "scale": "agree",
+   "text": "Tôi nghĩ nhà trường sẽ ủng hộ sinh viên sử dụng hệ thống học tập thích ứng khi hệ thống được triển khai."
+  },
+  {
+   "code": "A8.10",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DKTL",
+   "scale": "agree",
+   "text": "Tôi có đủ thiết bị, kết nối để sử dụng hệ thống."
+  },
+  {
+   "code": "A8.11",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DKTL",
+   "scale": "agree",
+   "text": "Tôi có đủ kiến thức cần thiết để sử dụng hệ thống."
+  },
+  {
+   "code": "A8.12",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "DKTL",
+   "scale": "agree",
+   "text": "Khi hệ thống được triển khai, tôi nghĩ mình sẽ tiếp cận được kênh hỗ trợ của nhà trường hoặc giảng viên nếu gặp khó khăn trong việc sử dụng."
+  },
+  {
+   "code": "A8.13",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "YDSD",
+   "scale": "agree",
+   "text": "Tôi dự định sử dụng hệ thống thích ứng nếu được triển khai."
+  },
+  {
+   "code": "A8.14",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "YDSD",
+   "scale": "agree",
+   "text": "Nếu hệ thống được triển khai ở học phần của tôi, tôi có ý định tiếp tục sử dụng hệ thống trong suốt học phần."
+  },
+  {
+   "code": "A8.15",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "YDSD",
+   "scale": "agree",
+   "text": "Tôi dự định dùng các gợi ý của hệ thống thích ứng khi ôn tập và làm bài trong học phần."
+  },
+  {
+   "code": "A8.16",
+   "sec": "A8",
+   "rev": false,
+   "na": false,
+   "hint": "",
+   "sub": "SSCS",
+   "scale": "agree",
+   "text": "Tôi sẵn lòng cho hệ thống sử dụng dữ liệu học tập của mình để cá nhân hóa việc học."
+  }
+ ],
+ "open": [
+  "Khó khăn lớn nhất của bạn khi học trên môi trường số là gì?",
+  "Bạn mong muốn hệ thống học tập điều chỉnh theo bạn ở những điểm nào?",
+  "Bạn có lo ngại gì về việc hệ thống thu thập dữ liệu học tập của mình không?"
+ ]
+}

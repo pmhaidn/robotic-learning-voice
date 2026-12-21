@@ -1,0 +1,62 @@
+{
+  "name": "ROBOGIA_AVR",
+  "title": "RoboGia AVR Tutor Robot",
+  "version": "1.1.0",
+  "mcu": "ATmega328P",
+  "board": "Arduino Uno",
+  "fqbn": "arduino:avr:uno",
+  "clockHz": 16000000,
+  "voltage": "5 V",
+  "toolchain": "avr-gcc 7.3.0 · arduino:avr 1.8.8",
+  "compilerFlags": "-Os -std=gnu++11 -mmcu=atmega328p -DF_CPU=16000000UL -DARDUINO=10819",
+  "compiledAt": "2026-12-18T09:29:50.731Z",
+  "flashBytes": 14978,
+  "flashMax": 32256,
+  "flashPercent": 46,
+  "ramBytes": 327,
+  "ramMax": 2048,
+  "ramPercent": 16,
+  "hexFile": "firmware/build/robogia_robot.ino.hex",
+  "hexDownloadName": "robogia_robot.ino.hex",
+  "hexChars": 42150,
+  "sha256": "52e5f68f3eaeb16e6e4fc60513fc8348476946f228d2dad7cf5872946c55ab5c",
+  "sourceFiles": [
+    "firmware/robogia_robot/config.h",
+    "firmware/robogia_robot/questions.cpp",
+    "firmware/robogia_robot/questions.h",
+    "firmware/robogia_robot/robogia_robot.ino",
+    "firmware/robogia_robot/robot_audio.cpp",
+    "firmware/robogia_robot/robot_audio.h",
+    "firmware/robogia_robot/robot_ui.cpp",
+    "firmware/robogia_robot/robot_ui.h",
+    "firmware/robogia_robot/robot_voice.cpp",
+    "firmware/robogia_robot/robot_voice.h"
+  ],
+  "wiring": [
+    {
+      "pin": "D2–D7",
+      "port": "PD2–PD7",
+      "connects": "HD44780 LCD 20×4 (4-bit: D4–D7, EN, RS)"
+    },
+    {
+      "pin": "D9",
+      "port": "PB1 / OC1A",
+      "connects": "Piezo buzzer (Timer1 tone())"
+    },
+    {
+      "pin": "D8",
+      "port": "PB0",
+      "connects": "Status LED (active high)"
+    },
+    {
+      "pin": "D10–D13",
+      "port": "PB2, PB3, PB4, PB5",
+      "connects": "MAX7219 8×8 LED matrix (CS, DIN, CLK) + D12 → DFPlayer Mini RX (soft-UART 9600 baud)"
+    },
+    {
+      "pin": "A0–A3",
+      "port": "PC0–PC3",
+      "connects": "Buttons A, B, C, D (to GND, INPUT_PULLUP)"
+    }
+  ]
+}

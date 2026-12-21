@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "robotic-adaptive-learning": {
+      "command": "node",
+      "args": ["mcp/robotic-learning-mcp.mjs"],
+      "env": {
+        "ROBOTIC_WEB_URL": "http://127.0.0.1:5173"
+      }
+    }
+  }
+}
