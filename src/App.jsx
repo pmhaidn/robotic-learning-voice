@@ -15,9 +15,8 @@ import {
 import AdaptiveLearningWeb from './components/AdaptiveLearningWeb'
 import AutismBotScene from './components/AutismBotScene'
 import CodeWorkspace from './components/CodeWorkspace'
-import HardwareBench from './components/HardwareBench'
-import LessonCoach from './components/LessonCoach'
 import McuPanel from './components/McuPanel'
+import RobotHardwareSim from './components/RobotHardwareSim'
 import SourceModal from './components/SourceModal'
 import VoiceMonitorPanel from './components/VoiceMonitorPanel'
 import VoiceStudio from './components/VoiceStudio'
@@ -254,19 +253,7 @@ export default function App() {
               onClick={() => switchTab('avr')}
             >
               <Cpu size={15} />
-              <span>AVR Lab</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="lab-tab-code"
-              aria-selected={tab === 'code'}
-              aria-controls="lab-panel-code"
-              className={`lab-tab ${tab === 'code' ? 'active' : ''}`}
-              onClick={() => switchTab('code')}
-            >
-              <Code2 size={15} />
-              <span>Code</span>
+              <span>Phần cứng</span>
             </button>
           </nav>
 
@@ -275,9 +262,11 @@ export default function App() {
             <b>
               {tab === 'bot'
                 ? 'Mô phỏng Autism Bot'
-                : tab === 'avr'
-                  ? 'Mô phỏng AVR trực tiếp'
-                  : 'Xưởng code · AVR-GCC'}
+                : tab === 'kiosk'
+                  ? 'Kiosk Web Học Tập'
+                  : tab === 'monitor'
+                    ? 'Giám sát Voice Pipeline'
+                    : 'Phần cứng Robot (Pi + Display + Mic + Loa)'}
             </b>
             <span className="lab-status-sep" />
             <code>
@@ -285,7 +274,7 @@ export default function App() {
             </code>
           </div>
 
-          {tab !== 'bot' && tab !== 'kiosk' && tab !== 'monitor' && (
+          {tab !== 'bot' && tab !== 'kiosk' && tab !== 'monitor' && tab !== 'avr' && (
           <div className="lab-actions" role="group" aria-label="Điều khiển bàn lab">
             <button
               type="button"
@@ -343,7 +332,7 @@ export default function App() {
           id={`lab-panel-${tab}`}
           role="tabpanel"
           aria-labelledby={`lab-tab-${tab}`}
-          className={`lab-main ${tab === 'avr' ? '' : 'is-full'}`}
+          className="lab-main is-full"
         >
           {tab === 'bot' && <AutismBotScene pipeline={voicePipeline} onOpenKiosk={() => switchTab('kiosk')} />}
 
@@ -357,35 +346,7 @@ export default function App() {
 
           {tab === 'monitor' && <VoiceMonitorPanel pipeline={voicePipeline} />}
 
-          {tab === 'avr' && (
-            <>
-              <HardwareBench
-                snapshot={snapshot}
-                lesson={lesson}
-                firmware={firmware}
-                onButton={pressButton}
-                speaking={Boolean(robotVoice.playback)}
-              />
-              <aside className="lab-side">
-                <LessonCoach
-                  lesson={lesson}
-                  firmware={firmware}
-                  profile={snapshot?.profile}
-                  onButton={pressButton}
-                  voice={robotVoice}
-                />
-                <McuPanel
-                  snapshot={snapshot}
-                  firmware={firmware}
-                  serialLines={serialLines}
-                  onOpenSource={() => setSourceOpen(true)}
-                  onUploadClick={() => fileInputRef.current?.click()}
-                  onClearEeprom={handleClearEeprom}
-                  onDownloadHex={handleDownloadHex}
-                />
-              </aside>
-            </>
-          )}
+          {tab === 'avr' && <RobotHardwareSim pipeline={voicePipeline} />}
 
           {tab === 'code' && (
             <CodeWorkspace firmware={firmware} onApplyBuild={handleCodeBuild} onOpenSim={() => switchTab('avr')} />
