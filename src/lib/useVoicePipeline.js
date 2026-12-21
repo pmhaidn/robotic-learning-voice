@@ -61,17 +61,44 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
     }
   }, [])
 
+  const audioPlayerRef = useRef(null)
+
   const speak = useCallback(
     (text, lang = 'vi-VN') => {
       return new Promise((resolve) => {
         const t0 = performance.now()
-        if (!soundEnabled || typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
+        if (!soundEnabled || typeof window === 'undefined' || !text) {
           resolve(Math.round(performance.now() - t0))
           return
         }
+
+        const cleanupAudio = () => {
+          if (audioPlayerRef.current) {
+            try {
+              audioPlayerRef.current.pause()
+              audioPlayerRef.current.src = ''
+            } catch {
+              // ignore
+            }
+            audioPlayerRef.current = null
+          }
+          window.speechSynthesis?.cancel()
+        }
+
+        let settled = false
+        const done = () => {
+          if (settled) return
+          settled = true
+          window.setTimeout(() => {
+            isSpeakingRef.current = false
+            setRobotState('idle')
+            setExpression('happy')
+            resolve(Math.round(performance.now() - t0))
+          }, 250)
+        }
+
         try {
-          window.speechSynthesis.cancel()
-          // Mute mic recognition while speaker is active to prevent acoustic echo loop
+          cleanupAudio()
           isSpeakingRef.current = true
           if (recognitionRef.current) {
             try {
@@ -83,31 +110,35 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
           setRobotState('speaking')
           setExpression('speaking')
 
+          const isEn = lang?.startsWith('en')
+          const voices = 'speechSynthesis' in window ? window.speechSynthesis.getVoices() : []
+          const targetPrefix = isEn ? 'en' : 'vi'
+          const matchedVoice = voices.find((v) => v.lang?.toLowerCase().startsWith(targetPrefix))
+
+          // If browser has no Vietnamese voice (common on Windows Chrome), use backend Vietnamese TTS audio
+          if (!isEn && !matchedVoice) {
+            const audio = new Audio(`/api/voice/tts?lang=vi&text=${encodeURIComponent(text.slice(0, 200))}`)
+            audioPlayerRef.current = audio
+            audio.onended = done
+            audio.onerror = done
+            audio.play().catch(done)
+            window.setTimeout(done, Math.min(12000, Math.max(3000, text.length * 95)))
+            return
+          }
+
+          if (!('speechSynthesis' in window)) {
+            done()
+            return
+          }
+
           const utter = new SpeechSynthesisUtterance(text)
           utter.lang = lang || 'vi-VN'
-          utter.rate = lang?.startsWith('en') ? 0.96 : 1.02
-          const voices = window.speechSynthesis.getVoices()
-          const targetPrefix = lang?.startsWith('en') ? 'en' : 'vi'
-          const matchedVoice = voices.find((v) => v.lang?.toLowerCase().startsWith(targetPrefix))
+          utter.rate = isEn ? 0.96 : 1.02
           if (matchedVoice) utter.voice = matchedVoice
-
-          let settled = false
-          const done = () => {
-            if (settled) return
-            settled = true
-            // 250ms acoustic tail cooldown before re-enabling mic
-            window.setTimeout(() => {
-              isSpeakingRef.current = false
-              setRobotState('idle')
-              setExpression('happy')
-              resolve(Math.round(performance.now() - t0))
-            }, 250)
-          }
 
           utter.onend = done
           utter.onerror = done
           window.speechSynthesis.speak(utter)
-          // Safety fallback in case browser speechSynthesis stalls
           window.setTimeout(done, Math.min(12000, Math.max(2500, text.length * 90)))
         } catch {
           isSpeakingRef.current = false

@@ -250,6 +250,39 @@ function attachVoiceMiddleware(middlewares) {
       return
     }
 
+    if (req.method === 'GET' && urlPath === '/api/voice/tts') {
+      ;(async () => {
+        try {
+          const parsedUrl = new URL(req.url || '', 'http://localhost')
+          const text = String(parsedUrl.searchParams.get('text') || '').trim().slice(0, 200)
+          const lang = parsedUrl.searchParams.get('lang')?.startsWith('en') ? 'en' : 'vi'
+          if (!text) {
+            res.statusCode = 400
+            res.end('Missing text')
+            return
+          }
+          const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`
+          const upstream = await fetch(ttsUrl, {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+          })
+          if (!upstream.ok) {
+            res.statusCode = 502
+            res.end('TTS upstream error')
+            return
+          }
+          const buf = Buffer.from(await upstream.arrayBuffer())
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'audio/mpeg')
+          res.setHeader('Cache-Control', 'public, max-age=3600')
+          res.end(buf)
+        } catch {
+          res.statusCode = 500
+          res.end('TTS error')
+        }
+      })()
+      return
+    }
+
     if (req.method === 'GET' && urlPath === '/api/voice/state') {
       sendJson(res, 200, { ok: true, state: latestUiState })
       return
