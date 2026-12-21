@@ -1,11 +1,90 @@
-import { Cloud, Cpu, Mic, Monitor, Play, Radio, ShieldCheck, Volume2, Zap } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Cloud, Code2, Copy, Cpu, Download, Mic, Monitor, Play, Radio, ShieldCheck, Volume2, Zap } from 'lucide-react'
 import { ROBOT_STATES } from '../lib/useVoicePipeline'
 
+const CIRCUIT_FILES = [
+  {
+    name: 'kiosk-start.sh',
+    title: '1. Kiosk Web Launcher (Raspberry Pi)',
+    lang: 'bash',
+    code: `#!/usr/bin/env bash
+# Raspberry Pi Thin Client -> Remote Coolify Web & AI Server
+SERVER_URL="\${SERVER_URL:-http://robotic.62.83.153.209.sslip.io/#kiosk}"
+
+xset s off || true
+xset -dpms || true
+xset s noblank || true
+
+exec chromium-browser \\
+  --kiosk "$SERVER_URL" \\
+  --noerrdialogs \\
+  --disable-infobars \\
+  --autoplay-policy=no-user-gesture-required \\
+  --use-fake-ui-for-media-stream`,
+  },
+  {
+    name: 'voice_edge_client.py',
+    title: '2. Voice-to-Action API Client (Python on Pi)',
+    lang: 'python',
+    code: `#!/usr/bin/env python3
+import os, subprocess, time, requests
+
+SERVER_URL = os.getenv("ROBOTIC_SERVER_URL", "http://robotic.62.83.153.209.sslip.io")
+AGENT_ENDPOINT = f"{SERVER_URL}/api/voice/agent"
+
+def speak_tts(text: str):
+    if not text:
+        return
+    print(f"[SPEAKER] {text}")
+    subprocess.run(["espeak-ng", "-v", "vi", text], check=False)
+
+def send_voice_command(stt_text: str, context: dict | None = None):
+    payload = {"text": stt_text, "context": context or {"screen": "home"}}
+    t0 = time.time()
+    resp = requests.post(AGENT_ENDPOINT, json=payload, timeout=15)
+    resp.raise_for_status()
+    data = resp.json()
+    print(f"[API {int((time.time() - t0) * 1000)}ms] tools={data.get('toolCalls')}")
+    speak_tts(data.get("replyText", ""))
+    return data`,
+  },
+  {
+    name: 'gpio_led_button.py',
+    title: '3. GPIO Nút nhấn & LED Trạng thái (Pi)',
+    lang: 'python',
+    code: `#!/usr/bin/env python3
+# GPIO 17 (Pin 11): Nút nhấn Push-to-Talk (nối GND)
+# GPIO 27 (Pin 13): LED Xanh (Đang nghe)
+# GPIO 22 (Pin 15): LED Tím (Đang nói - khóa mic chống echo)
+import time
+from gpiozero import Button, LED
+
+btn = Button(17, pull_up=True, bounce_time=0.08)
+led_listen = LED(27)
+led_speak = LED(22)
+
+def on_press():
+    led_listen.on()
+    # Thu âm & gọi send_voice_command(...)
+    time.sleep(1.5)
+    led_listen.off()
+    led_speak.on()
+    time.sleep(1.0)
+    led_speak.off()
+
+btn.when_pressed = on_press`,
+  },
+]
+
 export default function RobotHardwareSim({ pipeline }) {
+  const [activeFileIdx, setActiveFileIdx] = useState(0)
+  const [copied, setCopied] = useState(false)
+
   const st = pipeline?.robotState || 'idle'
   const lastLog = pipeline?.logs?.[0] || null
   const stateInfo = ROBOT_STATES[st] || ROBOT_STATES.idle
   const serverOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://robotic.62.83.153.209.sslip.io'
+  const activeFile = CIRCUIT_FILES[activeFileIdx] || CIRCUIT_FILES[0]
 
   const isMicActive = st === 'listening'
   const isHostActive = st === 'thinking'
@@ -14,6 +93,26 @@ export default function RobotHardwareSim({ pipeline }) {
 
   const demoRun = (cmd) => {
     pipeline?.runPipeline(cmd, 180, 'hw-sim')
+  }
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(activeFile.code)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
+  const downloadCode = () => {
+    const blob = new Blob([activeFile.code], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = activeFile.name
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -49,7 +148,6 @@ export default function RobotHardwareSim({ pipeline }) {
 
       {/* Hardware Block Diagram: Thin Edge (Pi) <-> Remote Web/AI Service */}
       <div className="rsim-board">
-        {/* 1. Raspberry Pi Thin Client + Mic */}
         <article className={`rsim-node is-mic ${isMicActive ? 'is-active' : ''}`}>
           <div className="rsim-node-head">
             <Cpu size={18} />
@@ -70,7 +168,6 @@ export default function RobotHardwareSim({ pipeline }) {
           <span>HTTPS POST /api/voice/agent →</span>
         </div>
 
-        {/* 2. Separate Web & AI Server Service (Coolify) */}
         <article className={`rsim-node is-host ${isHostActive ? 'is-active' : ''}`}>
           <div className="rsim-node-head">
             <Cloud size={18} />
@@ -98,7 +195,6 @@ export default function RobotHardwareSim({ pipeline }) {
           </div>
         </div>
 
-        {/* 3 & 4. Display + Speaker on Robot */}
         <div className="rsim-outputs">
           <article className={`rsim-node is-display ${isDisplayActive ? 'is-active' : ''}`}>
             <div className="rsim-node-head">
@@ -126,6 +222,38 @@ export default function RobotHardwareSim({ pipeline }) {
         </div>
       </div>
 
+      {/* Circuit Code Viewer for Raspberry Pi */}
+      <section className="rsim-code-box" aria-label="Mã nguồn cho mạch Raspberry Pi">
+        <div className="rsim-code-bar">
+          <div className="rsim-code-tabs">
+            <span className="rsim-code-label">
+              <Code2 size={14} /> Code nạp cho mạch (Raspberry Pi):
+            </span>
+            {CIRCUIT_FILES.map((f, idx) => (
+              <button
+                key={f.name}
+                type="button"
+                className={idx === activeFileIdx ? 'is-active' : ''}
+                onClick={() => setActiveFileIdx(idx)}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+          <div className="rsim-code-actions">
+            <button type="button" onClick={copyCode}>
+              {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Đã chép' : 'Copy'}
+            </button>
+            <button type="button" onClick={downloadCode}>
+              <Download size={12} /> Tải tệp
+            </button>
+          </div>
+        </div>
+        <pre className="rsim-code-pre">
+          <code>{activeFile.code}</code>
+        </pre>
+      </section>
+
       {/* Hardware Wiring & Cost-Optimization Reference */}
       <footer className="rsim-wiring">
         <div className="rsim-wire-item">
@@ -139,7 +267,7 @@ export default function RobotHardwareSim({ pipeline }) {
           <Mic size={14} />
           <div>
             <strong>Đấu nối Ngoại vi trên Pi</strong>
-            <span>Màn hình HDMI + USB Touch · Micro USB trên đỉnh · Loa 3.5mm qua PAM8403</span>
+            <span>Màn hình HDMI + USB Touch · Micro USB trên đỉnh · Loa 3.5mm qua PAM8403 · GPIO 17/27/22</span>
           </div>
         </div>
         <div className="rsim-wire-item">

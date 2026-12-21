@@ -8916,3 +8916,88 @@ input:focus-visible,
     gap: 8px;
   }
 }
+
+
+/* ---- Circuit Code Viewer inside RobotHardwareSim ---- */
+
+.rsim-code-box {
+  border: 1px solid #26384d;
+  border-radius: 12px;
+  background: #07111b;
+  overflow: hidden;
+}
+
+.rsim-code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #0d1d2d;
+  border-bottom: 1px solid #1e293b;
+}
+
+.rsim-code-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rsim-code-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5eead4;
+  margin-right: 4px;
+}
+
+.rsim-code-tabs button {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #132538;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-family: ui-monospace, monospace;
+  cursor: pointer;
+}
+
+.rsim-code-tabs button.is-active {
+  background: #0f766e;
+  border-color: #14b8a6;
+  color: #ffffff;
+}
+
+.rsim-code-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.rsim-code-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rsim-code-pre {
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 220px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
