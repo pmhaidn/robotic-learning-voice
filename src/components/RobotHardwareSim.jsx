@@ -1,10 +1,11 @@
-import { Cpu, Mic, Monitor, Play, Radio, ShieldCheck, Volume2, Zap } from 'lucide-react'
+import { Cloud, Cpu, Mic, Monitor, Play, Radio, ShieldCheck, Volume2, Zap } from 'lucide-react'
 import { ROBOT_STATES } from '../lib/useVoicePipeline'
 
 export default function RobotHardwareSim({ pipeline }) {
   const st = pipeline?.robotState || 'idle'
   const lastLog = pipeline?.logs?.[0] || null
   const stateInfo = ROBOT_STATES[st] || ROBOT_STATES.idle
+  const serverOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://robotic.62.83.153.209.sslip.io'
 
   const isMicActive = st === 'listening'
   const isHostActive = st === 'thinking'
@@ -16,15 +17,15 @@ export default function RobotHardwareSim({ pipeline }) {
   }
 
   return (
-    <section className="rsim-wrap" aria-label="Mô phỏng phần cứng Robot Voice-to-Action">
+    <section className="rsim-wrap" aria-label="Mô phỏng phần cứng Robot (Thin Client Pi + Cloud Server)">
       <header className="rsim-top">
         <div className="rsim-title">
           <span className="rsim-dot" style={{ background: stateInfo.color }} />
           <div>
-            <h3>Mô phỏng Phần cứng & Luồng Tín hiệu Real-time</h3>
+            <h3>Kiến trúc Tối ưu Chi phí: Raspberry Pi Thin Client ↔ Cloud Web &amp; AI Service</h3>
             <p>
-              Trạng thái hiện tại: <strong style={{ color: stateInfo.color }}>{stateInfo.label}</strong> · Biểu cảm:{' '}
-              <code>{pipeline?.expression || 'happy'}</code>
+              Trạng thái: <strong style={{ color: stateInfo.color }}>{stateInfo.label}</strong> · Biểu cảm:{' '}
+              <code>{pipeline?.expression || 'happy'}</code> · Server: <code>{serverOrigin}</code>
             </p>
           </div>
         </div>
@@ -46,75 +47,75 @@ export default function RobotHardwareSim({ pipeline }) {
         </div>
       </header>
 
-      {/* Hardware Block Diagram */}
+      {/* Hardware Block Diagram: Thin Edge (Pi) <-> Remote Web/AI Service */}
       <div className="rsim-board">
-        {/* 1. Microphone Module */}
+        {/* 1. Raspberry Pi Thin Client + Mic */}
         <article className={`rsim-node is-mic ${isMicActive ? 'is-active' : ''}`}>
           <div className="rsim-node-head">
-            <Mic size={18} />
-            <span>1. MODULE MICRO</span>
+            <Cpu size={18} />
+            <span>1. RASPBERRY PI (THIN CLIENT) + MICRO</span>
           </div>
-          <strong>USB / ReSpeaker 2-Mic (AEC)</strong>
-          <p>Thu âm giọng nói, lọc nhiễu & VAD tự ngắt sau 1.5s im lặng.</p>
+          <strong>Pi Zero 2W / Pi 3B+ + USB Mic (AEC)</strong>
+          <p>Không chạy model nặng tại biên; chỉ thu âm VAD, mở Kiosk Web và gọi HTTP API lên Server.</p>
           <div className="rsim-meter">
             <div className="rsim-meter-fill" style={{ width: `${Math.max(6, pipeline?.micLevel || 0)}%` }} />
           </div>
           <div className="rsim-meta">
             <span>Echo Cancel: ON</span>
-            <span>{isSpeakerActive ? 'Đang khóa Mic (Chống Echo)' : isMicActive ? 'Đang thu âm...' : 'Sẵn sàng'}</span>
+            <span>{isSpeakerActive ? 'Khóa Mic (Chống Echo)' : isMicActive ? 'Đang thu âm...' : 'Sẵn sàng'}</span>
           </div>
         </article>
 
         <div className={`rsim-bus ${isMicActive || isHostActive ? 'is-flowing' : ''}`}>
-          <span>USB / I2S Audio → STT</span>
+          <span>HTTPS POST /api/voice/agent →</span>
         </div>
 
-        {/* 2. Central Host (Raspberry Pi / Mini PC) */}
+        {/* 2. Separate Web & AI Server Service (Coolify) */}
         <article className={`rsim-node is-host ${isHostActive ? 'is-active' : ''}`}>
           <div className="rsim-node-head">
-            <Cpu size={18} />
-            <span>2. BỘ XỬ LÝ TRUNG TÂM</span>
+            <Cloud size={18} />
+            <span>2. WEB &amp; AI SERVER (COOLIFY SERVICE)</span>
           </div>
-          <strong>Raspberry Pi 5 / Mini PC (Linux/Win)</strong>
-          <p>Chạy Web Server, STT, LLM Tool Calling (Gemini / Agnes / Edge) & SSE.</p>
+          <strong>Remote Server (Web UI + LLM + SSE)</strong>
+          <p>Xử lý Tool Calling (Gemini 2.5 Flash / Agnes 3.0 Flash), lưu học liệu &amp; đẩy lệnh SSE về Pi.</p>
           <div className="rsim-code-pill">
             {lastLog
               ? `Tool: ${lastLog.toolCalls?.map((t) => t.name).join(', ') || 'none'} (${lastLog.llmMs}ms)`
-              : 'Chờ dữ liệu STT...'}
+              : `API: ${serverOrigin}/api/voice/agent`}
           </div>
           <div className="rsim-meta">
             <span>SSE: {pipeline?.sseConnected ? 'Connected' : 'Local'}</span>
-            <span>5V · 3A USB-C</span>
+            <span>Zero GPU on Pi</span>
           </div>
         </article>
 
         <div className="rsim-branch">
           <div className={`rsim-bus ${isDisplayActive ? 'is-flowing' : ''}`}>
-            <span>HDMI + USB Touch (SSE UI)</span>
+            <span>← SSE /api/voice/events (UI)</span>
           </div>
           <div className={`rsim-bus ${isSpeakerActive ? 'is-flowing' : ''}`}>
-            <span>3.5mm / I2S Audio → TTS</span>
+            <span>← TTS Reply → Loa 3W</span>
           </div>
         </div>
 
-        {/* 3 & 4. Display + Speaker Stack */}
+        {/* 3 & 4. Display + Speaker on Robot */}
         <div className="rsim-outputs">
           <article className={`rsim-node is-display ${isDisplayActive ? 'is-active' : ''}`}>
             <div className="rsim-node-head">
               <Monitor size={18} />
-              <span>3. MÀN HÌNH CẢM ỨNG 10.1&quot;</span>
+              <span>3. MÀN HÌNH CẢM ỨNG 10.1&quot; (TRÊN PI)</span>
             </div>
-            <strong>Chromium Kiosk Mode (HDMI + Touch)</strong>
-            <p>Hiển thị Web học tập thích ứng Toán 1–12 & Tiếng Anh, cập nhật real-time.</p>
+            <strong>Chromium Kiosk → Server URL</strong>
+            <p>Hiển thị trực tiếp giao diện Web từ Server Coolify ở chế độ toàn màn hình.</p>
             <div className="rsim-code-pill">
-              {lastLog?.uiResults?.length ? lastLog.uiResults.join(' · ') : 'Màn hình Kiosk đang sẵn sàng'}
+              {lastLog?.uiResults?.length ? lastLog.uiResults.join(' · ') : 'Kiosk đang kết nối Server'}
             </div>
           </article>
 
           <article className={`rsim-node is-speaker ${isSpeakerActive ? 'is-active' : ''}`}>
             <div className="rsim-node-head">
               <Volume2 size={18} />
-              <span>4. MẠCH ÂM THANH & LOA 3W</span>
+              <span>4. MẠCH ÂM THANH &amp; LOA 3W (TRÊN PI)</span>
             </div>
             <strong>PAM8403 Amp + Loa 3W 4Ω</strong>
             <p>Phát phản hồi TTS tiếng Việt / tiếng Anh, cảnh báo mất tập trung.</p>
@@ -125,20 +126,20 @@ export default function RobotHardwareSim({ pipeline }) {
         </div>
       </div>
 
-      {/* Hardware Wiring Reference */}
+      {/* Hardware Wiring & Cost-Optimization Reference */}
       <footer className="rsim-wiring">
         <div className="rsim-wire-item">
           <Radio size={14} />
           <div>
-            <strong>Đấu nối Màn hình 10.1&quot;</strong>
-            <span>HDMI → Cổng HDMI Pi/PC · Micro-USB Touch → Cổng USB 2.0</span>
+            <strong>Tối ưu chi phí phần cứng</strong>
+            <span>Chỉ cần Raspberry Pi Zero 2W / Pi 3 (~15–35$) vì Web &amp; LLM chạy trên Server riêng</span>
           </div>
         </div>
         <div className="rsim-wire-item">
           <Mic size={14} />
           <div>
-            <strong>Đấu nối Module Micro</strong>
-            <span>Gắn đỉnh đầu robot, nối USB Audio (hoặc I2S GPIO 18/19/20/21)</span>
+            <strong>Đấu nối Ngoại vi trên Pi</strong>
+            <span>Màn hình HDMI + USB Touch · Micro USB trên đỉnh · Loa 3.5mm qua PAM8403</span>
           </div>
         </div>
         <div className="rsim-wire-item">
