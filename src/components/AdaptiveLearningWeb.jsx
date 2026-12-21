@@ -562,12 +562,44 @@ export default function AdaptiveLearningWeb({
   }
 
   if (bootPhase === 'onboarding') {
+    const handleOnboardVoice = () => {
+      pipeline?.listenOnce((spoken) => {
+        const clean = spoken.trim()
+        if (onboardStep === 0) {
+          const extractedName = clean
+            .replace(/^(?:tên\s+(?:mình|em|con|tôi)\s+là|mình\s+tên\s+là|em\s+tên\s+là|mình\s+là|em\s+là)\s+/i, '')
+            .trim()
+          const finalName = extractedName || clean
+          setOnboardDraft((d) => ({ ...d, name: finalName }))
+          setOnboardStep(1)
+          pipeline?.speak(`Chào ${finalName}! Bạn đang học lớp mấy?`)
+        } else if (onboardStep === 1) {
+          const wordMap = { một: 1, hai: 2, ba: 3, bốn: 4, tư: 4, năm: 5, sáu: 6, bảy: 7, tám: 8, chín: 9, mười: 10 }
+          const m = clean.match(/(\d{1,2}|một|hai|ba|bốn|tư|năm|sáu|bảy|tám|chín|mười)/i)
+          let g = 9
+          if (m) {
+            const tok = m[1].toLowerCase()
+            g = wordMap[tok] || Math.min(12, Math.max(1, Number.parseInt(tok, 10) || 9))
+          }
+          setOnboardDraft((d) => ({ ...d, grade: g }))
+          setOnboardStep(2)
+          pipeline?.speak('Mục tiêu học tập của bạn là gì?')
+        } else {
+          const low = clean.toLowerCase()
+          const matchedGoal =
+            GOALS.find((g) => low.includes(g.toLowerCase().split(' ')[0])) ||
+            (low.includes('anh') ? GOALS[2] : low.includes('thi') ? GOALS[3] : GOALS[0])
+          finishOnboarding(matchedGoal)
+        }
+      })
+    }
+
     return (
       <div className={`al-shell al-onboarding ${compact ? 'is-compact' : ''} ${kioskMode ? 'is-kiosk' : ''}`}>
         <div className="al-onboard-card">
           <div className="al-onboard-head">
             <RobotFaceBadge expression="happy" state={pipeline?.robotState || 'idle'} />
-            <div>
+            <div style={{ flex: '1 1 auto' }}>
               <span className="al-badge-soft">Thiết lập lần đầu · Bước {onboardStep + 1}/3</span>
               <h3>
                 {onboardStep === 0 && 'Bạn tên là gì nhỉ?'}
@@ -575,6 +607,14 @@ export default function AdaptiveLearningWeb({
                 {onboardStep === 2 && 'Mục tiêu học tập chính của bạn là gì?'}
               </h3>
             </div>
+            <button
+              type="button"
+              className={`al-mic-btn ${pipeline?.robotState === 'listening' ? 'is-listening' : ''}`}
+              onClick={handleOnboardVoice}
+              title="Trả lời trực tiếp bằng giọng nói"
+            >
+              <Mic size={13} /> {pipeline?.robotState === 'listening' ? 'Đang nghe...' : 'Nói'}
+            </button>
           </div>
 
           {onboardStep === 0 && (

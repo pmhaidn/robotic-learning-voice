@@ -448,6 +448,56 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
       }
     : { sttMs: 0, llmMs: 0, uiMs: 0, ttsMs: 0, totalMs: 0 }
 
+  const listenOnce = useCallback(
+    (onTranscript) => {
+      setMicError('')
+      const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+      if (!SR) {
+        setMicError('Trình duyệt không hỗ trợ nhận diện giọng nói.')
+        return
+      }
+      if (isSpeakingRef.current) {
+        window.speechSynthesis?.cancel()
+        if (audioPlayerRef.current) {
+          try {
+            audioPlayerRef.current.pause()
+          } catch {
+            // ignore
+          }
+        }
+        isSpeakingRef.current = false
+      }
+      const rec = new SR()
+      rec.lang = 'vi-VN'
+      rec.interimResults = false
+      rec.continuous = false
+      setRobotState('listening')
+      setExpression('listening')
+      let finalChunk = ''
+      rec.onresult = (ev) => {
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalChunk += (ev.results[i][0]?.transcript || '') + ' '
+        }
+      }
+      rec.onerror = () => {
+        setRobotState('idle')
+        setExpression('happy')
+      }
+      rec.onend = () => {
+        setRobotState('idle')
+        setExpression('happy')
+        const clean = finalChunk.trim()
+        if (clean && onTranscript) onTranscript(clean)
+      }
+      try {
+        rec.start()
+      } catch {
+        setRobotState('idle')
+      }
+    },
+    [],
+  )
+
   return {
     robotState,
     expression,
@@ -469,6 +519,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
     micError,
     startListening,
     stopListening,
+    listenOnce,
     runPipeline,
     speak,
     clearLogs: () => setLogs([]),
