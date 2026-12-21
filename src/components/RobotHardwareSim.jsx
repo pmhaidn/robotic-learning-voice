@@ -4,63 +4,56 @@ import { ROBOT_STATES } from '../lib/useVoicePipeline'
 
 const CIRCUIT_FILES = [
   {
-    name: 'robot_edge_client.cpp',
-    title: '1. C++ Thin Client (Raspberry Pi · libcurl)',
-    lang: 'cpp',
-    code: `// Biên dịch trên Pi: g++ -O2 robot_edge_client.cpp -lcurl -o robot_edge
-#include <curl/curl.h>
-#include <cstdlib>
-#include <iostream>
-#include <string>
+    name: 'voice_edge_client.py',
+    title: '1. Voice-to-Action API Client (Python on Pi)',
+    lang: 'python',
+    code: `#!/usr/bin/env python3
+import os, subprocess, time, requests
 
-static const std::string SERVER_URL = "http://robotic.62.83.153.209.sslip.io/api/voice/agent";
+SERVER_URL = os.getenv("ROBOTIC_SERVER_URL", "http://robotic.62.83.153.209.sslip.io")
+AGENT_ENDPOINT = f"{SERVER_URL}/api/voice/agent"
 
-static size_t WriteCallback(void* contents, size_t size, size_t nmemb, std::string* out) {
-    out->append(static_cast<char*>(contents), size * nmemb);
-    return size * nmemb;
-}
+def speak_tts(text: str):
+    if not text:
+        return
+    print(f"[SPEAKER] {text}")
+    subprocess.run(["espeak-ng", "-v", "vi", text], check=False)
 
-std::string callVoiceAgent(const std::string& sttText) {
-    CURL* curl = curl_easy_init();
-    std::string response;
-    if (!curl) return "";
-
-    std::string jsonBody = "{\\"text\\":\\"" + sttText + "\\",\\"context\\":{\\"screen\\":\\"home\\"}}";
-    struct curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json");
-    curl_easy_setopt(curl, CURLOPT_URL, SERVER_URL.c_str());
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonBody.c_str());
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_perform(curl);
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
-    return response;
-}`,
+def send_voice_command(stt_text: str, context: dict | None = None):
+    payload = {"text": stt_text, "context": context or {"screen": "home"}}
+    t0 = time.time()
+    resp = requests.post(AGENT_ENDPOINT, json=payload, timeout=15)
+    resp.raise_for_status()
+    data = resp.json()
+    print(f"[API {int((time.time() - t0) * 1000)}ms] tools={data.get('toolCalls')}")
+    speak_tts(data.get("replyText", ""))
+    return data`,
   },
   {
-    name: 'esp32_voice_node.ino',
-    title: '2. C++ ESP32-S3 Voice & GPIO Node',
-    lang: 'cpp',
-    code: `// C++ Arduino/ESP32-S3: Nút nhấn + LED + Gọi API tới Coolify Server
-#include <WiFi.h>
-#include <HTTPClient.h>
+    name: 'gpio_led_button.py',
+    title: '2. GPIO Nút nhấn & LED Trạng thái (Pi)',
+    lang: 'python',
+    code: `#!/usr/bin/env python3
+# GPIO 17 (Pin 11): Nút nhấn Push-to-Talk (nối GND)
+# GPIO 27 (Pin 13): LED Xanh (Đang nghe)
+# GPIO 22 (Pin 15): LED Tím (Đang nói - khóa mic chống echo)
+import time
+from gpiozero import Button, LED
 
-const char* AGENT_API = "http://robotic.62.83.153.209.sslip.io/api/voice/agent";
-constexpr int BTN_PTT_PIN = 4;  // Nút nhấn Push-to-Talk (INPUT_PULLUP)
-constexpr int LED_LISTEN  = 5;  // LED xanh: Đang nghe
-constexpr int LED_SPEAK   = 6;  // LED tím: Đang nói (khóa mic chống echo)
+btn = Button(17, pull_up=True, bounce_time=0.08)
+led_listen = LED(27)
+led_speak = LED(22)
 
-void sendCommandToServer(const String& sttText) {
-  HTTPClient http;
-  http.begin(AGENT_API);
-  http.addHeader("Content-Type", "application/json");
-  int code = http.POST("{\\"text\\":\\"" + sttText + "\\"}");
-  if (code == 200) {
-    Serial.println("[API OK] " + http.getString());
-  }
-  http.end();
-}`,
+def on_press():
+    led_listen.on()
+    # Thu âm & gọi send_voice_command(...)
+    time.sleep(1.5)
+    led_listen.off()
+    led_speak.on()
+    time.sleep(1.0)
+    led_speak.off()
+
+btn.when_pressed = on_press`,
   },
   {
     name: 'kiosk-start.sh',
