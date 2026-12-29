@@ -22,9 +22,43 @@ function useFitScale(ref) {
   return scale
 }
 
+const GESTURE_PRESETS = [
+  { key: 'idle', label: 'Nghỉ' },
+  { key: 'wave', label: '👋 Vẫy tay' },
+  { key: 'cheer', label: '🎉 Hoan hô' },
+  { key: 'think', label: '🤔 Suy nghĩ' },
+  { key: 'encourage', label: '💪 Động viên' },
+]
+
 export default function AutismBotScene({ pipeline, onOpenKiosk }) {
   const wrapRef = useRef(null)
   const scale = useFitScale(wrapRef)
+  const [manualGesture, setManualGesture] = useState(null)
+  const manualTimerRef = useRef(null)
+
+  // Map live robotState & expression to arm gesture automatically
+  const autoGesture = (() => {
+    const st = pipeline?.robotState
+    const expr = pipeline?.expression
+    if (st === 'listening') return 'listen'
+    if (st === 'thinking') return 'think'
+    if (st === 'speaking') return expr === 'encouraging' ? 'encourage' : 'wave'
+    if (st === 'acting') return 'cheer'
+    if (expr === 'surprised') return 'cheer'
+    return 'idle'
+  })()
+
+  const activeGesture = manualGesture || autoGesture
+
+  const triggerGesture = (key) => {
+    window.clearTimeout(manualTimerRef.current)
+    setManualGesture(key)
+    if (key !== 'idle') {
+      manualTimerRef.current = window.setTimeout(() => setManualGesture(null), 2600)
+    }
+  }
+
+  useEffect(() => () => window.clearTimeout(manualTimerRef.current), [])
 
   return (
     <section className="ab-bench" aria-label="Mô phỏng robot đồng hành Autism Bot">
@@ -32,10 +66,18 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
         <span className="ab-live-badge">
           <span className="ab-live-dot" /> AUTISM BOT · BẢN MÔ PHỎNG TƯƠNG TÁC
         </span>
-        <span className="ab-bench-chips">
-          <span className="ab-chip-dark">MÀN HÌNH CẢM ỨNG 10&quot;</span>
-          <span className="ab-chip-dark">BẢN XEM TRƯỚC 3D</span>
-        </span>
+        <div className="ab-gesture-bar" role="group" aria-label="Cử chỉ cánh tay robot">
+          {GESTURE_PRESETS.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              className={`ab-gesture-btn ${activeGesture === g.key ? 'is-active' : ''}`}
+              onClick={() => triggerGesture(g.key)}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="ab-viewport" ref={wrapRef}>
@@ -54,8 +96,8 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
           <span className="ab-antenna ab-antenna-left" aria-hidden="true" />
           <span className="ab-antenna ab-antenna-right" aria-hidden="true" />
 
-          {/* yellow 3D-printed arms */}
-          <svg className="ab-arms" viewBox="0 0 1040 790" aria-hidden="true">
+          {/* yellow 3D-printed arms (animated by activeGesture) */}
+          <svg className={`ab-arms is-gesture-${activeGesture}`} viewBox="0 0 1040 790" aria-hidden="true">
             <defs>
               <linearGradient id="abArmYellow" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="#ffe46b" />
@@ -69,8 +111,8 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
               </linearGradient>
             </defs>
 
-            {/* left gripper arm */}
-            <g transform="rotate(3 196 500)" style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+            {/* left gripper arm (shoulder pivot 198, 498) */}
+            <g className="ab-arm-left" style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
               <rect x="66" y="471" width="132" height="54" rx="18" fill="url(#abArmYellow)" />
               <rect x="74" y="476" width="118" height="9" rx="4.5" fill="rgba(255,255,255,.35)" />
               <rect x="9" y="438" width="88" height="47" rx="15" fill="url(#abArmYellowH)" />
@@ -81,8 +123,8 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
               <circle cx="198" cy="498" r="11" fill="#3d424a" />
             </g>
 
-            {/* right support arm resting on the table */}
-            <g style={{ filter: 'drop-shadow(0 18px 14px rgba(0,0,0,.4))' }}>
+            {/* right support arm (shoulder pivot 850, 468) */}
+            <g className="ab-arm-right" style={{ filter: 'drop-shadow(0 18px 14px rgba(0,0,0,.4))' }}>
               <path
                 d="M 850 470 C 902 482, 926 532, 936 600 C 942 650, 952 686, 982 702"
                 fill="none"

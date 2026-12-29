@@ -56,12 +56,36 @@ def on_press():
 btn.when_pressed = on_press`,
   },
   {
+    name: 'arm_gestures.py',
+    title: '3. Servo Cánh tay Robot & Cử chỉ (Pi GPIO 12/13)',
+    lang: 'python',
+    code: `#!/usr/bin/env python3
+# Servo Tay Trái: GPIO 12 (PWM0) · Servo Tay Phải: GPIO 13 (PWM1)
+import time
+from gpiozero import AngularServo
+
+GESTURES = {
+    "idle": [(0, 0, 0.5)],
+    "wave": [(-45, 0, 0.25), (-15, 0, 0.25), (-45, 0, 0.25), (0, 0, 0.35)],
+    "cheer": [(-55, 55, 0.3), (-35, 35, 0.25), (-55, 55, 0.3), (0, 0, 0.4)],
+    "think": [(-25, 10, 0.6), (-30, 10, 0.6)],
+    "encourage": [(-30, 30, 0.25), (-10, 10, 0.25), (-30, 30, 0.25), (0, 0, 0.35)],
+}
+
+def play_gesture(name="wave"):
+    left = AngularServo(12, min_angle=-90, max_angle=90)
+    right = AngularServo(13, min_angle=-90, max_angle=90)
+    for l_ang, r_ang, dur in GESTURES.get(name, GESTURES["idle"]):
+        left.angle, right.angle = l_ang, r_ang
+        time.sleep(dur)`,
+  },
+  {
     name: 'kiosk-start.sh',
-    title: '3. Kiosk Web Launcher (Raspberry Pi)',
+    title: '4. Kiosk Web Launcher (Raspberry Pi)',
     lang: 'bash',
     code: `#!/usr/bin/env bash
 # Raspberry Pi Thin Client -> Remote Coolify Web & AI Server
-SERVER_URL="\${SERVER_URL:-http://robotic.62.83.153.209.sslip.io/#kiosk}"
+SERVER_URL="\${SERVER_URL:-https://robotic.edu-tvh.org/#kiosk}"
 
 xset s off || true
 xset -dpms || true
