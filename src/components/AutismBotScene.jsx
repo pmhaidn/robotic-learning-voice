@@ -123,32 +123,18 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
               <circle cx="198" cy="498" r="11" fill="#3d424a" />
             </g>
 
-            {/* right support arm (shoulder pivot 850, 468) */}
-            <g className="ab-arm-right" style={{ filter: 'drop-shadow(0 18px 14px rgba(0,0,0,.4))' }}>
-              <path
-                d="M 850 470 C 902 482, 926 532, 936 600 C 942 650, 952 686, 982 702"
-                fill="none"
-                stroke="#9c760c"
-                strokeWidth="54"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 850 470 C 902 482, 926 532, 936 600 C 942 650, 952 686, 982 702"
-                fill="none"
-                stroke="url(#abArmYellow)"
-                strokeWidth="46"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 836 466 C 870 480, 890 514, 903 562"
-                fill="none"
-                stroke="rgba(255,255,255,.36)"
-                strokeWidth="7"
-                strokeLinecap="round"
-              />
-              <rect x="956" y="684" width="58" height="44" rx="15" fill="url(#abArmYellowH)" transform="rotate(14 985 706)" />
-              <circle cx="850" cy="468" r="23" fill="#23262b" />
-              <circle cx="850" cy="468" r="10" fill="#3d424a" />
+            {/* right gripper arm (symmetric mirror of left arm, shoulder pivot 842, 498) */}
+            <g className="ab-arm-right" style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+              <g transform="translate(1040, 0) scale(-1, 1)">
+                <rect x="66" y="471" width="132" height="54" rx="18" fill="url(#abArmYellow)" />
+                <rect x="74" y="476" width="118" height="9" rx="4.5" fill="rgba(255,255,255,.35)" />
+                <rect x="9" y="438" width="88" height="47" rx="15" fill="url(#abArmYellowH)" />
+                <rect x="9" y="497" width="88" height="44" rx="15" fill="url(#abArmYellow)" />
+                <rect x="58" y="466" width="42" height="56" rx="13" fill="url(#abArmYellow)" />
+                <rect x="18" y="447" width="64" height="8" rx="4" fill="rgba(255,255,255,.38)" />
+                <circle cx="198" cy="498" r="24" fill="#23262b" />
+                <circle cx="198" cy="498" r="11" fill="#3d424a" />
+              </g>
             </g>
           </svg>
 
