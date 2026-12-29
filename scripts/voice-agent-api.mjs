@@ -3,10 +3,48 @@
 //   1. Gemini Function Calling (gemini-2.5-flash)
 //   2. Agnes 3.0 Flash fallback (https://apihub.agnes-ai.com/v1/chat/completions)
 //   3. Local Edge NLU fallback (offline)
+import { execFile } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { VOICE_TOOL_SCHEMAS, validateToolCall, parseVoiceCommandLocal } from '../src/lib/voiceTools.js'
+
+const execFileAsync = promisify(execFile)
+const ttsCache = new Map()
+const TTS_CACHE_MAX = 80
+const DEFAULT_VI_VOICE = 'vi-VN-NamMinhNeural'
+const DEFAULT_EN_VOICE = 'en-US-AriaNeural'
+
+async function synthesizeEdgeTts(text, voice) {
+  const cacheKey = `${voice}|${text}`
+  if (ttsCache.has(cacheKey)) {
+    return ttsCache.get(cacheKey)
+  }
+
+  const tmpFile = path.join(os.tmpdir(), `robotic-tts-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp3`)
+  const pythonBin = process.platform === 'win32' ? 'python' : 'python3'
+  try {
+    await execFileAsync(
+      pythonBin,
+      ['-m', 'edge_tts', '--voice', voice, '--text', text, '--write-media', tmpFile],
+      { timeout: 15000 },
+    )
+    const buf = await fs.promises.readFile(tmpFile)
+    if (!buf || buf.length < 128) {
+      throw new Error('Empty Edge TTS output')
+    }
+    if (ttsCache.size >= TTS_CACHE_MAX) {
+      const oldestKey = ttsCache.keys().next().value
+      ttsCache.delete(oldestKey)
+    }
+    ttsCache.set(cacheKey, buf)
+    return buf
+  } finally {
+    fs.promises.unlink(tmpFile).catch(() => {})
+  }
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const envLocalPath = path.join(root, '.env.local')
@@ -254,14 +292,38 @@ function attachVoiceMiddleware(middlewares) {
       ;(async () => {
         try {
           const parsedUrl = new URL(req.url || '', 'http://localhost')
-          const text = String(parsedUrl.searchParams.get('text') || '').trim().slice(0, 200)
-          const lang = parsedUrl.searchParams.get('lang')?.startsWith('en') ? 'en' : 'vi'
+          const text = String(parsedUrl.searchParams.get('text') || '').trim().slice(0, 600)
+          const isEn = Boolean(parsedUrl.searchParams.get('lang')?.startsWith('en'))
+          const voiceParam = String(parsedUrl.searchParams.get('voice') || '').trim()
+          const voice =
+            /^[a-zA-Z]{2,3}-[a-zA-Z]{2,4}-[a-zA-Z0-9]+Neural$/.test(voiceParam)
+              ? voiceParam
+              : isEn
+                ? DEFAULT_EN_VOICE
+                : DEFAULT_VI_VOICE
+
           if (!text) {
             res.statusCode = 400
             res.end('Missing text')
             return
           }
-          const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`
+
+          // Primary: Microsoft Edge Neural TTS (vi-VN-NamMinhNeural)
+          try {
+            const buf = await synthesizeEdgeTts(text, voice)
+            res.statusCode = 200
+            res.setHeader('Content-Type', 'audio/mpeg')
+            res.setHeader('X-TTS-Provider', `edge-tts:${voice}`)
+            res.setHeader('Cache-Control', 'public, max-age=86400')
+            res.end(buf)
+            return
+          } catch (edgeErr) {
+            console.warn('[TTS] Edge TTS failed, falling back to Google TTS:', edgeErr?.message)
+          }
+
+          // Fallback: Google Translate TTS
+          const shortText = text.slice(0, 200)
+          const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(shortText)}&tl=${isEn ? 'en' : 'vi'}&client=tw-ob`
           const upstream = await fetch(ttsUrl, {
             headers: { 'User-Agent': 'Mozilla/5.0' },
           })
@@ -273,6 +335,7 @@ function attachVoiceMiddleware(middlewares) {
           const buf = Buffer.from(await upstream.arrayBuffer())
           res.statusCode = 200
           res.setHeader('Content-Type', 'audio/mpeg')
+          res.setHeader('X-TTS-Provider', 'google-tts-fallback')
           res.setHeader('Cache-Control', 'public, max-age=3600')
           res.end(buf)
         } catch {

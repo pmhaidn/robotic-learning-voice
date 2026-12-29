@@ -111,18 +111,38 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
           setExpression('speaking')
 
           const isEn = lang?.startsWith('en')
-          const voices = 'speechSynthesis' in window ? window.speechSynthesis.getVoices() : []
-          const targetPrefix = isEn ? 'en' : 'vi'
-          const matchedVoice = voices.find((v) => v.lang?.toLowerCase().startsWith(targetPrefix))
 
-          // If browser has no Vietnamese voice (common on Windows Chrome), use backend Vietnamese TTS audio
-          if (!isEn && !matchedVoice) {
-            const audio = new Audio(`/api/voice/tts?lang=vi&text=${encodeURIComponent(text.slice(0, 200))}`)
+          // Primary: Backend Microsoft Edge Neural TTS (vi-VN-NamMinhNeural)
+          if (!isEn) {
+            const audio = new Audio(
+              `/api/voice/tts?lang=vi&voice=vi-VN-NamMinhNeural&text=${encodeURIComponent(text.slice(0, 600))}`,
+            )
             audioPlayerRef.current = audio
             audio.onended = done
-            audio.onerror = done
-            audio.play().catch(done)
-            window.setTimeout(done, Math.min(12000, Math.max(3000, text.length * 95)))
+            audio.onerror = () => {
+              // Fallback to browser speechSynthesis only if backend audio fails
+              if (!('speechSynthesis' in window)) {
+                done()
+                return
+              }
+              try {
+                const voices = window.speechSynthesis.getVoices()
+                const viVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('vi'))
+                const utter = new SpeechSynthesisUtterance(text)
+                utter.lang = 'vi-VN'
+                utter.rate = 1.02
+                if (viVoice) utter.voice = viVoice
+                utter.onend = done
+                utter.onerror = done
+                window.speechSynthesis.speak(utter)
+              } catch {
+                done()
+              }
+            }
+            audio.play().catch(() => {
+              done()
+            })
+            window.setTimeout(done, Math.min(20000, Math.max(4000, text.length * 100)))
             return
           }
 
@@ -131,15 +151,17 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
             return
           }
 
+          const voices = window.speechSynthesis.getVoices()
+          const enVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('en'))
           const utter = new SpeechSynthesisUtterance(text)
-          utter.lang = lang || 'vi-VN'
-          utter.rate = isEn ? 0.96 : 1.02
-          if (matchedVoice) utter.voice = matchedVoice
+          utter.lang = lang || 'en-US'
+          utter.rate = 0.96
+          if (enVoice) utter.voice = enVoice
 
           utter.onend = done
           utter.onerror = done
           window.speechSynthesis.speak(utter)
-          window.setTimeout(done, Math.min(12000, Math.max(2500, text.length * 90)))
+          window.setTimeout(done, Math.min(15000, Math.max(3000, text.length * 90)))
         } catch {
           isSpeakingRef.current = false
           setRobotState('idle')
