@@ -9400,3 +9400,77 @@ input:focus-visible,
   font-weight: 600;
   cursor: pointer;
 }
+
+
+/* ---- Weak-Skill Recommendation & English Pronunciation Scoring ---- */
+
+.al-weak-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 10.5px;
+}
+
+.al-weak-tip button {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.al-pronun-box {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.al-pronun-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  margin-bottom: 5px;
+}
+
+.al-pronun-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.al-pronun-words span {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.al-pronun-words span.is-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.al-pronun-words span.is-miss {
+  background: #fee2e2;
+  color: #991b1b;
+  text-decoration: underline wavy #ef4444;
+}
+
+.ab-focus-strip-actions button.is-on {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}

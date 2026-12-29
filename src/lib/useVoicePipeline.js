@@ -62,6 +62,44 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
   }, [])
 
   const audioPlayerRef = useRef(null)
+  const ttsBlobCacheRef = useRef(new Map())
+  const wakeLoopActiveRef = useRef(false)
+
+  const prefetchTts = useCallback((text, lang = 'vi-VN') => {
+    if (typeof window === 'undefined' || !text) return
+    const isEn = lang?.startsWith('en')
+    const url = `/api/voice/tts?lang=${isEn ? 'en' : 'vi'}&text=${encodeURIComponent(String(text).slice(0, 400))}`
+    if (ttsBlobCacheRef.current.has(url)) return
+    fetch(url)
+      .then((r) => (r.ok ? r.blob() : null))
+      .then((blob) => {
+        if (!blob) return
+        if (ttsBlobCacheRef.current.size >= 40) {
+          const oldest = ttsBlobCacheRef.current.keys().next().value
+          const oldObj = ttsBlobCacheRef.current.get(oldest)
+          if (oldObj?.startsWith?.('blob:')) URL.revokeObjectURL(oldObj)
+          ttsBlobCacheRef.current.delete(oldest)
+        }
+        ttsBlobCacheRef.current.set(url, URL.createObjectURL(blob))
+      })
+      .catch(() => {})
+  }, [])
+
+  // Pre-warm common feedback phrases on mount for near-instant (<100ms) TTS playback
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const warmPhrases = [
+      'Chính xác! Giỏi lắm!',
+      'Chưa đúng rồi, bạn thử suy nghĩ thêm nhé!',
+      'Đã mở gợi ý trên màn hình.',
+      'Bạn ơi, hãy tập trung vào bài học nhé!',
+      'Mình đang nghe đây!',
+    ]
+    const t = window.setTimeout(() => {
+      warmPhrases.forEach((p, i) => window.setTimeout(() => prefetchTts(p, 'vi-VN'), i * 350))
+    }, 1500)
+    return () => window.clearTimeout(t)
+  }, [prefetchTts])
 
   const speak = useCallback(
     (text, lang = 'vi-VN') => {
@@ -111,57 +149,34 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
           setExpression('speaking')
 
           const isEn = lang?.startsWith('en')
+          const ttsUrl = `/api/voice/tts?lang=${isEn ? 'en' : 'vi'}&text=${encodeURIComponent(text.slice(0, 600))}`
+          const cachedObjUrl = ttsBlobCacheRef.current.get(ttsUrl)
 
-          // Primary: Backend Microsoft Edge Neural TTS (voice configured in Admin)
-          if (!isEn) {
-            const audio = new Audio(
-              `/api/voice/tts?lang=vi&text=${encodeURIComponent(text.slice(0, 600))}`,
-            )
-            audioPlayerRef.current = audio
-            audio.onended = done
-            audio.onerror = () => {
-              // Fallback to browser speechSynthesis only if backend audio fails
-              if (!('speechSynthesis' in window)) {
-                done()
-                return
-              }
-              try {
-                const voices = window.speechSynthesis.getVoices()
-                const viVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('vi'))
-                const utter = new SpeechSynthesisUtterance(text)
-                utter.lang = 'vi-VN'
-                utter.rate = 1.02
-                if (viVoice) utter.voice = viVoice
-                utter.onend = done
-                utter.onerror = done
-                window.speechSynthesis.speak(utter)
-              } catch {
-                done()
-              }
-            }
-            audio.play().catch(() => {
+          // Primary: Backend Microsoft Edge Neural TTS (pre-fetched blob cache -> instant playback!)
+          const audio = new Audio(cachedObjUrl || ttsUrl)
+          audioPlayerRef.current = audio
+          audio.onended = done
+          audio.onerror = () => {
+            if (!('speechSynthesis' in window)) {
               done()
-            })
-            window.setTimeout(done, Math.min(20000, Math.max(4000, text.length * 100)))
-            return
+              return
+            }
+            try {
+              const voices = window.speechSynthesis.getVoices()
+              const matched = voices.find((v) => v.lang?.toLowerCase().startsWith(isEn ? 'en' : 'vi'))
+              const utter = new SpeechSynthesisUtterance(text)
+              utter.lang = isEn ? 'en-US' : 'vi-VN'
+              utter.rate = isEn ? 0.96 : 1.02
+              if (matched) utter.voice = matched
+              utter.onend = done
+              utter.onerror = done
+              window.speechSynthesis.speak(utter)
+            } catch {
+              done()
+            }
           }
-
-          if (!('speechSynthesis' in window)) {
-            done()
-            return
-          }
-
-          const voices = window.speechSynthesis.getVoices()
-          const enVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('en'))
-          const utter = new SpeechSynthesisUtterance(text)
-          utter.lang = lang || 'en-US'
-          utter.rate = 0.96
-          if (enVoice) utter.voice = enVoice
-
-          utter.onend = done
-          utter.onerror = done
-          window.speechSynthesis.speak(utter)
-          window.setTimeout(done, Math.min(15000, Math.max(3000, text.length * 90)))
+          audio.play().catch(() => done())
+          window.setTimeout(done, Math.min(20000, Math.max(4000, text.length * 100)))
         } catch {
           isSpeakingRef.current = false
           setRobotState('idle')
@@ -472,7 +487,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
     : { sttMs: 0, llmMs: 0, uiMs: 0, ttsMs: 0, totalMs: 0 }
 
   const listenOnce = useCallback(
-    (onTranscript) => {
+    (onTranscript, lang = 'vi-VN') => {
       setMicError('')
       const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
       if (!SR) {
@@ -491,7 +506,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
         isSpeakingRef.current = false
       }
       const rec = new SR()
-      rec.lang = 'vi-VN'
+      rec.lang = lang || 'vi-VN'
       rec.interimResults = false
       rec.continuous = false
       setRobotState('listening')
@@ -521,6 +536,65 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
     [],
   )
 
+  // Hands-free Continuous Wake Word loop: auto-restarts listening after processing when wakeWordOn is active
+  useEffect(() => {
+    wakeLoopActiveRef.current = wakeWordOn
+    if (!wakeWordOn || typeof window === 'undefined') return undefined
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) return undefined
+
+    let stopped = false
+    let loopTimer = null
+    const startLoop = () => {
+      if (stopped || !wakeLoopActiveRef.current || isSpeakingRef.current) {
+        if (!stopped && wakeLoopActiveRef.current) {
+          loopTimer = window.setTimeout(startLoop, 600)
+        }
+        return
+      }
+      try {
+        const rec = new SR()
+        rec.lang = 'vi-VN'
+        rec.interimResults = false
+        rec.continuous = false
+        let heard = ''
+        rec.onresult = (ev) => {
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) heard += (ev.results[i][0]?.transcript || '') + ' '
+          }
+        }
+        rec.onend = () => {
+          const text = heard.trim()
+          if (text && /^(?:hey\s+robo|robot\s+ơi|rô\s*bốt\s+ơi|này\s+robot|trợ\s+lý\s+ơi)/i.test(text)) {
+            runPipeline(text, 200, 'wake-word').finally(() => {
+              if (!stopped && wakeLoopActiveRef.current) {
+                loopTimer = window.setTimeout(startLoop, 500)
+              }
+            })
+          } else if (!stopped && wakeLoopActiveRef.current) {
+            loopTimer = window.setTimeout(startLoop, 450)
+          }
+        }
+        rec.onerror = () => {
+          if (!stopped && wakeLoopActiveRef.current) {
+            loopTimer = window.setTimeout(startLoop, 1200)
+          }
+        }
+        rec.start()
+      } catch {
+        if (!stopped && wakeLoopActiveRef.current) {
+          loopTimer = window.setTimeout(startLoop, 1200)
+        }
+      }
+    }
+
+    loopTimer = window.setTimeout(startLoop, 400)
+    return () => {
+      stopped = true
+      window.clearTimeout(loopTimer)
+    }
+  }, [wakeWordOn, runPipeline])
+
   return {
     robotState,
     expression,
@@ -545,6 +619,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
     listenOnce,
     runPipeline,
     speak,
+    prefetchTts,
     clearLogs: () => setLogs([]),
     _bindCallbacks,
   }

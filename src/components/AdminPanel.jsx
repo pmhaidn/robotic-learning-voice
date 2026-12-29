@@ -112,14 +112,40 @@ export default function AdminPanel() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    const lower = file.name.toLowerCase()
     try {
-      const text = await file.text()
+      let text = ''
+      if (lower.endsWith('.pdf') || lower.endsWith('.docx')) {
+        setBusy(true)
+        const arrBuf = await file.arrayBuffer()
+        const bytes = new Uint8Array(arrBuf)
+        let bin = ''
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+        }
+        const base64 = btoa(bin)
+        const resp = await fetch('/api/admin/rag/parse-file', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, base64 }),
+        })
+        const data = await resp.json()
+        setBusy(false)
+        if (!resp.ok || !data.ok) {
+          flashStatus(data.error || 'Không trích xuất được nội dung PDF/DOCX.', 'bad')
+          return
+        }
+        text = data.text || ''
+      } else {
+        text = await file.text()
+      }
       if (!title.trim()) {
-        setTitle(file.name.replace(/\.(txt|md|json|csv)$/i, ''))
+        setTitle(file.name.replace(/\.(txt|md|json|csv|pdf|docx)$/i, ''))
       }
       setContent(text.slice(0, 100000))
       flashStatus(`Đã đọc file "${file.name}" (${text.length} ký tự). Bấm "Nạp vào RAG" để lưu.`, 'ok')
     } catch {
+      setBusy(false)
       flashStatus('Không đọc được tệp đã chọn.', 'bad')
     }
   }
@@ -267,7 +293,7 @@ export default function AdminPanel() {
               </h4>
               <div className="adm-card-actions">
                 <button type="button" className="adm-btn-outline" onClick={() => fileInputRef.current?.click()}>
-                  <FileUp size={13} /> Tải tệp (.txt/.md)
+                  <FileUp size={13} /> Tải tệp (.pdf/.docx/.txt/.md)
                 </button>
                 <button type="button" className="adm-btn-secondary" disabled={busy} onClick={handleSeed}>
                   <Sparkles size={13} /> Nạp mẫu Toán 9 &amp; Anh
@@ -275,7 +301,7 @@ export default function AdminPanel() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".txt,.md,.json,.csv"
+                  accept=".txt,.md,.json,.csv,.pdf,.docx"
                   className="sr-only"
                   onChange={handleFileUpload}
                 />

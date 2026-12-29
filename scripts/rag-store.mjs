@@ -203,6 +203,103 @@ export function deleteRagDoc(docId) {
   return { ok: true, deletedId: docId }
 }
 
+function cosineSimilarity(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length) return 0
+  let dot = 0
+  let na = 0
+  let nb = 0
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i]
+    na += a[i] * a[i]
+    nb += b[i] * b[i]
+  }
+  const denom = Math.sqrt(na) * Math.sqrt(nb)
+  return denom > 0 ? dot / denom : 0
+}
+
+export async function embedTextGemini(text, apiKey) {
+  if (!apiKey || !text) return null
+  const clean = String(text).trim().slice(0, 1800)
+  if (!clean) return null
+  for (const model of ['text-embedding-004', 'gemini-embedding-001']) {
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:embedContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: { parts: [{ text: clean }] },
+          }),
+        },
+      )
+      if (!resp.ok) continue
+      const data = await resp.json()
+      const values = data?.embedding?.values
+      if (Array.isArray(values) && values.length > 0) return values
+    } catch {
+      // try next model
+    }
+  }
+  return null
+}
+
+export async function searchRagHybrid(query, { subject = null, topK = null, apiKey = '' } = {}) {
+  const store = loadRagStore()
+  const qClean = String(query || '').trim()
+  if (!qClean || !store.chunks.length) return []
+
+  const k = topK ?? store.config.ragTopK ?? 4
+  const bm25Hits = searchRag(qClean, { subject, topK: Math.max(k * 2, 12) })
+
+  if (!apiKey) return bm25Hits.slice(0, k)
+
+  const qVec = await embedTextGemini(qClean, apiKey)
+  if (!qVec) return bm25Hits.slice(0, k)
+
+  // Compute missing embeddings lazily for up to 24 chunks per search to stay fast
+  let embeddedCount = 0
+  let dirty = false
+  const candidates = store.chunks.filter(
+    (ch) => !subject || subject === 'all' || ch.subject === 'general' || ch.subject === subject,
+  )
+
+  const bm25Map = new Map(bm25Hits.map((h) => [h.id, h.score]))
+  const maxBm25 = bm25Hits.length ? Math.max(...bm25Hits.map((h) => h.score), 1) : 1
+
+  const scored = []
+  for (const ch of candidates) {
+    if (!Array.isArray(ch.embedding) && embeddedCount < 24) {
+      const vec = await embedTextGemini(`${ch.title}\n${ch.content}`, apiKey)
+      if (vec) {
+        ch.embedding = vec
+        embeddedCount += 1
+        dirty = true
+      }
+    }
+    const sem = Array.isArray(ch.embedding) ? Math.max(0, cosineSimilarity(qVec, ch.embedding)) : 0
+    const kwNorm = (bm25Map.get(ch.id) || 0) / maxBm25
+    const hybrid = Number((sem * 0.65 + kwNorm * 0.35).toFixed(3))
+    if (hybrid > 0.22 || kwNorm > 0) {
+      scored.push({
+        id: ch.id,
+        docId: ch.docId,
+        title: ch.title,
+        subject: ch.subject,
+        grade: ch.grade,
+        chunkIndex: ch.chunkIndex,
+        content: ch.content,
+        score: hybrid,
+        mode: 'hybrid-semantic',
+      })
+    }
+  }
+
+  if (dirty) persistStore(store)
+  scored.sort((a, b) => b.score - a.score)
+  return scored.length ? scored.slice(0, k) : bm25Hits.slice(0, k)
+}
+
 export function searchRag(query, { subject = null, topK = null } = {}) {
   const store = loadRagStore()
   const qClean = String(query || '').trim()

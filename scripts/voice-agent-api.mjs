@@ -16,6 +16,7 @@ import {
   getServerConfig,
   listRagDocs,
   searchRag,
+  searchRagHybrid,
   seedDefaultCurriculumDocs,
   updateServerConfig,
 } from './rag-store.mjs'
@@ -368,16 +369,59 @@ function attachVoiceMiddleware(middlewares) {
       return
     }
 
+    if (req.method === 'POST' && urlPath === '/api/admin/rag/parse-file') {
+      ;(async () => {
+        try {
+          const raw = await readBody(req)
+          const body = raw ? JSON.parse(raw) : {}
+          const fileName = String(body.fileName || '').toLowerCase()
+          const base64 = String(body.base64 || '')
+          if (!base64) {
+            sendJson(res, 400, { ok: false, error: 'Thiếu dữ liệu file base64.' })
+            return
+          }
+          const buf = Buffer.from(base64, 'base64')
+          let extractedText = ''
+          if (fileName.endsWith('.docx')) {
+            const mammothMod = await import('mammoth')
+            const mammoth = mammothMod.default || mammothMod
+            const out = await mammoth.extractRawText({ buffer: buf })
+            extractedText = String(out.value || '').trim()
+          } else if (fileName.endsWith('.pdf')) {
+            const pdfMod = await import('pdf-parse/lib/pdf-parse.js')
+            const pdfParse = pdfMod.default || pdfMod
+            const out = await pdfParse(buf)
+            extractedText = String(out.text || '').trim()
+          } else {
+            extractedText = buf.toString('utf8').trim()
+          }
+          sendJson(res, 200, { ok: true, fileName, text: extractedText.slice(0, 120000), length: extractedText.length })
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: `Không trích xuất được nội dung file: ${err?.message}` })
+        }
+      })()
+      return
+    }
+
     if (req.method === 'POST' && urlPath === '/api/admin/rag/search') {
       ;(async () => {
         try {
           const raw = await readBody(req)
           const body = raw ? JSON.parse(raw) : {}
-          const results = searchRag(body.query || '', {
+          const envLocal = loadEnvLocal()
+          const geminiKey = process.env.GEMINI_API_KEY || envLocal.GEMINI_API_KEY || ''
+          const results = await searchRagHybrid(body.query || '', {
             subject: body.subject || null,
             topK: body.topK ? Number(body.topK) : null,
+            apiKey: geminiKey,
           })
-          sendJson(res, 200, { ok: true, query: body.query || '', count: results.length, results })
+          sendJson(res, 200, {
+            ok: true,
+            query: body.query || '',
+            mode: results[0]?.mode || 'bm25-keyword',
+            count: results.length,
+            results,
+          })
         } catch (err) {
           sendJson(res, 500, { ok: false, error: err?.message || 'Lỗi truy vấn RAG.' })
         }
@@ -543,7 +587,9 @@ function attachVoiceMiddleware(middlewares) {
           }
 
           const cfg = getServerConfig()
-          const ragChunks = cfg.ragEnabled ? searchRag(text, { topK: cfg.ragTopK }) : []
+          const ragChunks = cfg.ragEnabled
+            ? await searchRagHybrid(text, { topK: cfg.ragTopK, apiKey: geminiKey })
+            : []
           const ragSources = ragChunks.map((c) => ({
             title: c.title,
             subject: c.subject,

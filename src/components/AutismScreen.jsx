@@ -153,13 +153,20 @@ function EmbedPanel({ onScanRequest, pipeline, onOpenKiosk }) {
   )
 }
 
-// --------------------------------------------------- 1-line focus strip + speaker alert
+// --------------------------------------------------- 1-line focus strip + real webcam tracker + speaker alert
 
 function FocusStrip({ scanToken, pipeline }) {
-  const [percent, setPercent] = useState(76)
+  const [percent, setPercent] = useState(78)
   const [scanning, setScanning] = useState(false)
   const [alerting, setAlerting] = useState(false)
+  const [camActive, setCamActive] = useState(false)
+  const [camLabel, setCamLabel] = useState('Mô phỏng')
   const lastAlertAtRef = useRef(0)
+  const videoRef = useRef(null)
+  const canvasRef = useRef(null)
+  const streamRef = useRef(null)
+  const prevLumaRef = useRef(null)
+  const absentCountRef = useRef(0)
 
   const triggerDistractionAlert = useCallback(() => {
     setAlerting(true)
@@ -172,17 +179,117 @@ function FocusStrip({ scanToken, pipeline }) {
     window.setTimeout(() => setAlerting(false), 3500)
   }, [pipeline])
 
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+    if (videoRef.current) videoRef.current.srcObject = null
+    setCamActive(false)
+    setCamLabel('Mô phỏng')
+    absentCountRef.current = 0
+  }, [])
+
+  const toggleCamera = useCallback(async () => {
+    if (camActive) {
+      stopCamera()
+      return
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCamLabel('Không hỗ trợ cam')
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false })
+      streamRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play().catch(() => {})
+      }
+      setCamActive(true)
+      setCamLabel('Webcam AI')
+    } catch {
+      setCamLabel('Từ chối cam')
+      setCamActive(false)
+    }
+  }, [camActive, stopCamera])
+
+  useEffect(() => () => stopCamera(), [stopCamera])
+
+  // Real webcam face-presence tracking (FaceDetector API when available, else frame presence/luma heuristic)
   useEffect(() => {
+    if (!camActive) return undefined
+    let detector = null
+    if (typeof window !== 'undefined' && 'FaceDetector' in window) {
+      try {
+        detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 })
+      } catch {
+        detector = null
+      }
+    }
+
+    const id = window.setInterval(async () => {
+      const video = videoRef.current
+      if (!video || video.readyState < 2) return
+      let detected = true
+      let score = 82
+
+      if (detector) {
+        try {
+          const faces = await detector.detect(video)
+          detected = faces.length > 0
+          score = detected ? 88 : 28
+        } catch {
+          detected = true
+        }
+      } else if (canvasRef.current) {
+        const ctx = canvasRef.current.getContext('2d')
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, 64, 48)
+          const img = ctx.getImageData(16, 8, 32, 32).data
+          let lumaSum = 0
+          for (let i = 0; i < img.length; i += 4) {
+            lumaSum += img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114
+          }
+          const avgLuma = lumaSum / (img.length / 4)
+          const diff = prevLumaRef.current !== null ? Math.abs(avgLuma - prevLumaRef.current) : 0
+          prevLumaRef.current = avgLuma
+          // Very dark frame (lens covered / left seat) or sudden huge shift -> lower attention
+          if (avgLuma < 22) {
+            detected = false
+            score = 26
+          } else if (diff > 28) {
+            score = 52
+          } else {
+            score = 84
+          }
+        }
+      }
+
+      if (!detected) {
+        absentCountRef.current += 1
+        setPercent(score)
+        if (absentCountRef.current >= 2) triggerDistractionAlert()
+      } else {
+        absentCountRef.current = 0
+        setPercent((prev) => Math.round(prev * 0.4 + score * 0.6))
+      }
+    }, 1500)
+    return () => window.clearInterval(id)
+  }, [camActive, triggerDistractionAlert])
+
+  // Gentle simulated drift when webcam is off
+  useEffect(() => {
+    if (camActive) return undefined
     const id = window.setInterval(() => {
       setPercent((prev) => {
         const delta = (Math.random() - 0.45) * 6
-        const next = Math.round(Math.min(92, Math.max(38, prev + delta)))
-        if (next < 45) triggerDistractionAlert()
+        const next = Math.round(Math.min(92, Math.max(46, prev + delta)))
         return next
       })
     }, 3000)
     return () => window.clearInterval(id)
-  }, [triggerDistractionAlert])
+  }, [camActive])
 
   const runScan = useCallback(() => {
     setScanning(true)
@@ -202,16 +309,21 @@ function FocusStrip({ scanToken, pipeline }) {
 
   return (
     <div className={`ab-focus-strip ${toneClass} ${alerting ? 'is-alerting' : ''}`} role="status">
+      <video ref={videoRef} muted playsInline style={{ display: 'none' }} />
+      <canvas ref={canvasRef} width={64} height={48} style={{ display: 'none' }} />
       <div className="ab-focus-strip-left">
         <Focus size={12} />
         <span>
-          Tập trung: <strong>{percent}%</strong> ({statusText})
+          Tập trung: <strong>{percent}%</strong> ({statusText}) · <em>{camLabel}</em>
         </span>
         <div className="ab-focus-mini-bar" aria-hidden="true">
           <span style={{ width: `${percent}%` }} />
         </div>
       </div>
       <div className="ab-focus-strip-actions">
+        <button type="button" className={camActive ? 'is-on' : ''} onClick={toggleCamera} title="Bật/tắt đo tập trung bằng Webcam thật">
+          {camActive ? 'Tắt Cam' : 'Webcam'}
+        </button>
         <button type="button" onClick={runScan} title="Quét lại độ tập trung">
           <RefreshCw size={10} className={scanning ? 'ab-spin' : ''} /> {scanning ? 'Đang quét' : 'Quét'}
         </button>

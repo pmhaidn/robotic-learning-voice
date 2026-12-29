@@ -171,6 +171,7 @@ export default function AdaptiveLearningWeb({
   const [quizRecorded, setQuizRecorded] = useState(false)
   const [cmdInput, setCmdInput] = useState('')
   const [lastActionBanner, setLastActionBanner] = useState('')
+  const [pronunResult, setPronunResult] = useState(null) // { target, spoken, score, words: [{ word, ok }] }
 
   const studentLevel = progress.studentLevel || 'tb'
   const chapters = curriculum.chapters || []
@@ -891,6 +892,23 @@ export default function AdaptiveLearningWeb({
                   </strong>
                 </div>
                 <SkillRadarChart skills={progress.skills} />
+                {(() => {
+                  const skills = progress.skills || {}
+                  const weakest = Object.entries(COG_LEVELS)
+                    .map(([k, meta]) => ({ key: k, label: meta.label, val: Math.round(skills[k] ?? 40) }))
+                    .sort((a, b) => a.val - b.val)[0]
+                  if (!weakest || weakest.val >= 45) return null
+                  return (
+                    <div className="al-weak-tip">
+                      <span>
+                        Gợi ý bù lỗ hổng: <strong>{weakest.label}</strong> ({weakest.val}%)
+                      </span>
+                      <button type="button" onClick={() => startQuiz('adaptive', weakest.key === 'nb' ? 'yeu' : 'tb')}>
+                        Luyện ngay →
+                      </button>
+                    </div>
+                  )
+                })()}
               </section>
             </div>
 
@@ -974,6 +992,40 @@ export default function AdaptiveLearningWeb({
                 >
                   <Volume2 size={12} /> Đọc
                 </button>
+                {subject === 'english' && currentLesson.slides?.[slideIdx]?.say && (
+                  <button
+                    type="button"
+                    className="al-btn-outline"
+                    onClick={() => {
+                      const target = currentLesson.slides[slideIdx].say
+                      pipeline?.listenOnce((spoken) => {
+                        const clean = (s) =>
+                          String(s || '')
+                            .toLowerCase()
+                            .replace(/[^a-z0-9\s']/g, '')
+                            .split(/\s+/)
+                            .filter(Boolean)
+                        const targetWords = target.split(/\s+/).filter(Boolean)
+                        const spokenSet = new Set(clean(spoken))
+                        const words = targetWords.map((w) => ({
+                          word: w,
+                          ok: spokenSet.has(clean(w)[0] || ''),
+                        }))
+                        const okCount = words.filter((x) => x.ok).length
+                        const score = targetWords.length ? Math.round((okCount / targetWords.length) * 100) : 0
+                        setPronunResult({ target, spoken, score, words })
+                        pipeline?.speak(
+                          score >= 75
+                            ? `Phát âm rất tốt! Bạn đạt ${score} phần trăm.`
+                            : `Bạn đạt ${score} phần trăm. Hãy nghe mình đọc mẫu lại nhé!`,
+                          'vi-VN',
+                        )
+                      }, 'en-US')
+                    }}
+                  >
+                    <Mic size={12} /> Luyện nói
+                  </button>
+                )}
                 <button type="button" className="al-btn-primary" onClick={() => startQuiz('chapter', null, chapterIdx)}>
                   <Brain size={12} /> Bài tập
                 </button>
@@ -1002,6 +1054,21 @@ export default function AdaptiveLearningWeb({
                       <p className="al-slide-say">
                         “<MathHtml text={sl.say} />”
                       </p>
+                    )}
+                    {pronunResult && subject === 'english' && pronunResult.target === sl.say && (
+                      <div className="al-pronun-box">
+                        <div className="al-pronun-head">
+                          <strong>Điểm phát âm: {pronunResult.score}%</strong>
+                          <small>Bạn đọc: “{pronunResult.spoken}”</small>
+                        </div>
+                        <div className="al-pronun-words">
+                          {pronunResult.words.map((item, idx) => (
+                            <span key={idx} className={item.ok ? 'is-ok' : 'is-miss'}>
+                              {item.word}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     )}
                     <ul className="al-slide-parts">
                       {sl.parts.map((p, idx) => (
