@@ -123,6 +123,12 @@ const SUBJECT_META = {
 
 const GOALS = ['Củng cố nền tảng', 'Nâng cao điểm số', 'Giao tiếp Tiếng Anh', 'Ôn thi chuyển cấp']
 
+function getTodayScheduledSubject(progressObj) {
+  const d = new Date().getDay()
+  const raw = progressObj?.schedule?.[d] || (d === 0 ? 'review' : d % 2 === 1 ? 'math' : 'english')
+  return raw === 'english' ? 'english' : 'math'
+}
+
 export default function AdaptiveLearningWeb({
   pipeline,
   compact = false,
@@ -138,9 +144,11 @@ export default function AdaptiveLearningWeb({
   const [clockText, setClockText] = useState(() =>
     new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
   )
-  const [subject, setSubject] = useState('math') // 'math' | 'english'
+  const [subject, setSubject] = useState(() => getTodayScheduledSubject(loadProgress())) // 'math' | 'english'
   const [grade, setGrade] = useState(() => loadProgress().grade || 9)
-  const [curriculum, setCurriculum] = useState(defaultToan9)
+  const [curriculum, setCurriculum] = useState(() =>
+    getTodayScheduledSubject(loadProgress()) === 'english' ? englishCurriculum : defaultToan9,
+  )
   const [loadingGrade, setLoadingGrade] = useState(false)
 
   const [screen, setScreen] = useState('home') // 'home' | 'placement' | 'lesson' | 'quiz' | 'exams' | 'score'
@@ -151,9 +159,11 @@ export default function AdaptiveLearningWeb({
 
   const [quizMode, setQuizMode] = useState('adaptive') // 'adaptive' | 'placement' | 'chapter' | 'exam'
   const [activeExamTitle, setActiveExamTitle] = useState('')
-  const [quizQuestions, setQuizQuestions] = useState(() =>
-    pickAdaptiveQuestions(defaultToan9.chapters[0]?.quiz || [], loadProgress().studentLevel || 'tb', 6),
-  )
+  const [quizQuestions, setQuizQuestions] = useState(() => {
+    const p = loadProgress()
+    const initialCurr = getTodayScheduledSubject(p) === 'english' ? englishCurriculum : defaultToan9
+    return pickAdaptiveQuestions(initialCurr.chapters[0]?.quiz || [], p.studentLevel || 'tb', 6)
+  })
   const [qIdx, setQIdx] = useState(0)
   const [selectedChoice, setSelectedChoice] = useState(null)
   const [showHint, setShowHint] = useState(false)
@@ -227,7 +237,7 @@ export default function AdaptiveLearningWeb({
   )
 
   useEffect(() => {
-    if (grade !== 9) {
+    if (subject === 'math' && grade !== 9) {
       loadGradeData(grade)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -514,25 +524,33 @@ export default function AdaptiveLearningWeb({
   const certTier = getCertificateTier(progress)
   const stateInfo = ROBOT_STATES[pipeline?.robotState || 'idle']
 
-  const handleUnlock = () => {
+  const handleUnlock = async () => {
     if (!progress.profile) {
       setBootPhase('onboarding')
       setOnboardStep(0)
       pipeline?.speak('Xin chào! Lần đầu gặp bạn, bạn tên là gì?')
     } else {
+      const targetSubj = todaySchedule.subject === 'english' ? 'english' : 'math'
+      await loadSubject(targetSubj, progress.grade || grade)
       setBootPhase('ready')
-      pipeline?.speak(`Xin chào ${progress.profile.name}, hôm nay là ${todaySchedule.label}, hãy cùng học nhé!`)
+      pipeline?.speak(
+        `Xin chào ${progress.profile.name}, hôm nay là ${todaySchedule.label}, lịch học là ${todaySchedule.topic}. Hãy cùng học nhé!`,
+      )
     }
   }
 
-  const finishOnboarding = (finalGoal) => {
+  const finishOnboarding = async (finalGoal) => {
     const cleanName = onboardDraft.name.trim() || 'Bạn nhỏ'
     const g = Math.min(12, Math.max(1, Number(onboardDraft.grade) || 9))
     const profile = { name: cleanName, grade: g, goal: finalGoal || onboardDraft.goal }
     setProgress((prev) => ({ ...prev, profile, grade: g }))
-    loadGradeData(g)
+    setGrade(g)
+    const targetSubj = todaySchedule.subject === 'english' ? 'english' : 'math'
+    await loadSubject(targetSubj, g)
     setBootPhase('ready')
-    pipeline?.speak(`Tuyệt vời! Chào mừng ${cleanName} lớp ${g}. Lịch học và mô hình kỹ năng của bạn đã sẵn sàng!`)
+    pipeline?.speak(
+      `Tuyệt vời! Chào mừng ${cleanName} lớp ${g}. Hôm nay là ${todaySchedule.label}, chúng ta sẽ học ${todaySchedule.topic}!`,
+    )
   }
 
   if (bootPhase === 'standby') {

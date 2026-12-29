@@ -16,7 +16,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
   const [expression, setExpression] = useState('happy')
   const [micLevel, setMicLevel] = useState(0)
   const [liveTranscript, setLiveTranscript] = useState('')
-  const [lastReply, setLastReply] = useState('Xin chào! Mình là Robot gia sư Toán 9. Hãy bấm Micro hoặc nói lệnh để bắt đầu.')
+  const [lastReply, setLastReply] = useState('Xin chào! Mình là Robot gia sư thông minh. Hãy bấm Micro hoặc nói lệnh để bắt đầu.')
   const [wakeWordOn, setWakeWordOn] = useState(false)
   const [vadEnabled, setVadEnabled] = useState(true)
   const [soundEnabled, setSoundEnabled] = useState(true)
