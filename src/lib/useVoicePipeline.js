@@ -228,6 +228,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
       }
 
       const llmMs = agentRes.llmMs ?? Math.round(performance.now() - tLlm0)
+      const ragMs = agentRes.ragMs ?? 0
       const toolCalls = Array.isArray(agentRes.toolCalls) ? agentRes.toolCalls : []
 
       // Execute Tool Calls on UI
@@ -263,6 +264,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
         mode: agentRes.mode || 'local-edge-nlu',
         sttText: clean,
         sttMs,
+        ragMs,
         llmMs,
         toolCalls,
         ragSources: Array.isArray(agentRes.ragSources) ? agentRes.ragSources : [],
@@ -479,12 +481,13 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
   const avgLatencies = logs.length
     ? {
         sttMs: Math.round(logs.reduce((s, l) => s + (l.sttMs || 0), 0) / logs.length),
+        ragMs: Math.round(logs.reduce((s, l) => s + (l.ragMs || 0), 0) / logs.length),
         llmMs: Math.round(logs.reduce((s, l) => s + (l.llmMs || 0), 0) / logs.length),
         uiMs: Math.round(logs.reduce((s, l) => s + (l.uiMs || 0), 0) / logs.length),
         ttsMs: Math.round(logs.reduce((s, l) => s + (l.ttsMs || 0), 0) / logs.length),
         totalMs: Math.round(logs.reduce((s, l) => s + (l.totalMs || 0), 0) / logs.length),
       }
-    : { sttMs: 0, llmMs: 0, uiMs: 0, ttsMs: 0, totalMs: 0 }
+    : { sttMs: 0, ragMs: 0, llmMs: 0, uiMs: 0, ttsMs: 0, totalMs: 0 }
 
   const listenOnce = useCallback(
     (onTranscript, lang = 'vi-VN') => {

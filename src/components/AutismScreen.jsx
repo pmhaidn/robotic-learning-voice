@@ -173,6 +173,13 @@ function FocusStrip({ scanToken, pipeline }) {
     const now = Date.now()
     if (now - lastAlertAtRef.current > 12000) {
       lastAlertAtRef.current = now
+      try {
+        const prev = JSON.parse(window.localStorage.getItem('robotic.focus.stats.v1') || '{"samples":0,"sum":0,"alerts":0,"avg":78}')
+        prev.alerts = (prev.alerts || 0) + 1
+        window.localStorage.setItem('robotic.focus.stats.v1', JSON.stringify(prev))
+      } catch {
+        // ignore
+      }
       pipeline?.setExpression('encouraging')
       pipeline?.speak('Bạn ơi, hãy tập trung vào bài học nhé!')
     }

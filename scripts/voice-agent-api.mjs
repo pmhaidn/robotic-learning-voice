@@ -587,14 +587,18 @@ function attachVoiceMiddleware(middlewares) {
           }
 
           const cfg = getServerConfig()
+          const tRag0 = Date.now()
           const ragChunks = cfg.ragEnabled
             ? await searchRagHybrid(text, { topK: cfg.ragTopK, apiKey: geminiKey })
             : []
+          const ragMs = Date.now() - tRag0
           const ragSources = ragChunks.map((c) => ({
             title: c.title,
             subject: c.subject,
             score: c.score,
           }))
+
+          const tLlmStart = Date.now()
 
           let result = null
           let mode = 'local-edge-nlu'
@@ -643,10 +647,11 @@ function attachVoiceMiddleware(middlewares) {
             mode = errors.length ? 'local-fallback' : 'local-edge-nlu'
           }
 
-          const llmMs = Date.now() - t0
+          const llmMs = Date.now() - tLlmStart
           const payload = {
             ...result,
             ragSources,
+            ragMs,
             mode,
             llmMs,
             timestamp: new Date().toISOString(),

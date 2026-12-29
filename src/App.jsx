@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  BarChart3,
   Bot,
   Code2,
   Cpu,
@@ -18,6 +19,7 @@ import AdminPanel from './components/AdminPanel'
 import AutismBotScene from './components/AutismBotScene'
 import CodeWorkspace from './components/CodeWorkspace'
 import McuPanel from './components/McuPanel'
+import ParentReportPanel from './components/ParentReportPanel'
 import RobotHardwareSim from './components/RobotHardwareSim'
 import SourceModal from './components/SourceModal'
 import VoiceMonitorPanel from './components/VoiceMonitorPanel'
@@ -56,6 +58,7 @@ export default function App() {
   const [tab, setTab] = useState(() => {
     if (typeof window === 'undefined') return 'bot'
     const hash = window.location.hash
+    if (hash.startsWith('#report')) return 'report'
     if (hash === '#kiosk') return 'kiosk'
     if (hash === '#monitor') return 'monitor'
     if (hash === '#admin') return 'admin'
@@ -261,6 +264,18 @@ export default function App() {
             <button
               type="button"
               role="tab"
+              id="lab-tab-report"
+              aria-selected={tab === 'report'}
+              aria-controls="lab-panel-report"
+              className={`lab-tab ${tab === 'report' ? 'active' : ''}`}
+              onClick={() => switchTab('report')}
+            >
+              <BarChart3 size={15} />
+              <span>Báo cáo</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
               id="lab-tab-admin"
               aria-selected={tab === 'admin'}
               aria-controls="lab-panel-admin"
@@ -281,9 +296,11 @@ export default function App() {
                   ? 'Kiosk Web Học Tập'
                   : tab === 'monitor'
                     ? 'Giám sát Voice Pipeline'
-                    : tab === 'admin'
-                      ? 'Quản trị Server & RAG'
-                      : 'Phần cứng Robot (Pi + Display + Mic + Loa)'}
+                    : tab === 'report'
+                      ? 'Báo cáo Phụ huynh / Giáo viên'
+                      : tab === 'admin'
+                        ? 'Quản trị Server & RAG'
+                        : 'Phần cứng Robot (Pi + Display + Mic + Loa)'}
             </b>
             <span className="lab-status-sep" />
             <code>
@@ -291,7 +308,7 @@ export default function App() {
             </code>
           </div>
 
-          {tab !== 'bot' && tab !== 'kiosk' && tab !== 'monitor' && tab !== 'avr' && tab !== 'admin' && (
+          {tab !== 'bot' && tab !== 'kiosk' && tab !== 'monitor' && tab !== 'avr' && tab !== 'admin' && tab !== 'report' && (
           <div className="lab-actions" role="group" aria-label="Điều khiển bàn lab">
             <button
               type="button"
@@ -364,6 +381,8 @@ export default function App() {
           {tab === 'monitor' && <VoiceMonitorPanel pipeline={voicePipeline} />}
 
           {tab === 'avr' && <RobotHardwareSim pipeline={voicePipeline} />}
+
+          {tab === 'report' && <ParentReportPanel />}
 
           {tab === 'admin' && <AdminPanel />}
 
