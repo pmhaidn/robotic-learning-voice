@@ -112,10 +112,10 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
 
           const isEn = lang?.startsWith('en')
 
-          // Primary: Backend Microsoft Edge Neural TTS (vi-VN-NamMinhNeural)
+          // Primary: Backend Microsoft Edge Neural TTS (voice configured in Admin)
           if (!isEn) {
             const audio = new Audio(
-              `/api/voice/tts?lang=vi&voice=vi-VN-NamMinhNeural&text=${encodeURIComponent(text.slice(0, 600))}`,
+              `/api/voice/tts?lang=vi&text=${encodeURIComponent(text.slice(0, 600))}`,
             )
             audioPlayerRef.current = audio
             audio.onended = done
@@ -250,6 +250,7 @@ export function useVoicePipeline({ getContext, onExecuteToolCalls }) {
         sttMs,
         llmMs,
         toolCalls,
+        ragSources: Array.isArray(agentRes.ragSources) ? agentRes.ragSources : [],
         uiResults,
         uiMs,
         ttsText: replyText,

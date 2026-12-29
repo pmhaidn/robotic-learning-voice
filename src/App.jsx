@@ -8,11 +8,13 @@ import {
   GraduationCap,
   Mic,
   RotateCcw,
+  Settings,
   Upload,
   Volume2,
   VolumeX,
 } from 'lucide-react'
 import AdaptiveLearningWeb from './components/AdaptiveLearningWeb'
+import AdminPanel from './components/AdminPanel'
 import AutismBotScene from './components/AutismBotScene'
 import CodeWorkspace from './components/CodeWorkspace'
 import McuPanel from './components/McuPanel'
@@ -56,6 +58,7 @@ export default function App() {
     const hash = window.location.hash
     if (hash === '#kiosk') return 'kiosk'
     if (hash === '#monitor') return 'monitor'
+    if (hash === '#admin') return 'admin'
     if (hash === '#code') return 'code'
     if (hash === '#avr' || hash === '#sim') return 'avr'
     return 'bot'
@@ -255,6 +258,18 @@ export default function App() {
               <Cpu size={15} />
               <span>Phần cứng</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              id="lab-tab-admin"
+              aria-selected={tab === 'admin'}
+              aria-controls="lab-panel-admin"
+              className={`lab-tab ${tab === 'admin' ? 'active' : ''}`}
+              onClick={() => switchTab('admin')}
+            >
+              <Settings size={15} />
+              <span>Admin</span>
+            </button>
           </nav>
 
           <div className="lab-status" aria-label="Trạng thái mô phỏng">
@@ -266,7 +281,9 @@ export default function App() {
                   ? 'Kiosk Web Học Tập'
                   : tab === 'monitor'
                     ? 'Giám sát Voice Pipeline'
-                    : 'Phần cứng Robot (Pi + Display + Mic + Loa)'}
+                    : tab === 'admin'
+                      ? 'Quản trị Server & RAG'
+                      : 'Phần cứng Robot (Pi + Display + Mic + Loa)'}
             </b>
             <span className="lab-status-sep" />
             <code>
@@ -274,7 +291,7 @@ export default function App() {
             </code>
           </div>
 
-          {tab !== 'bot' && tab !== 'kiosk' && tab !== 'monitor' && tab !== 'avr' && (
+          {tab !== 'bot' && tab !== 'kiosk' && tab !== 'monitor' && tab !== 'avr' && tab !== 'admin' && (
           <div className="lab-actions" role="group" aria-label="Điều khiển bàn lab">
             <button
               type="button"
@@ -347,6 +364,8 @@ export default function App() {
           {tab === 'monitor' && <VoiceMonitorPanel pipeline={voicePipeline} />}
 
           {tab === 'avr' && <RobotHardwareSim pipeline={voicePipeline} />}
+
+          {tab === 'admin' && <AdminPanel />}
 
           {tab === 'code' && (
             <CodeWorkspace firmware={firmware} onApplyBuild={handleCodeBuild} onOpenSim={() => switchTab('avr')} />

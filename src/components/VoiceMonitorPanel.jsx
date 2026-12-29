@@ -109,6 +109,12 @@ export default function VoiceMonitorPanel({ pipeline }) {
                         <strong>UI Result:</strong> {item.uiResults.join(' | ')}
                       </div>
                     )}
+                    {item.ragSources?.length > 0 && (
+                      <div>
+                        <strong>RAG Sources:</strong>{' '}
+                        {item.ragSources.map((s) => `${s.title} (${s.score})`).join(' · ')}
+                      </div>
+                    )}
                     <div>
                       <strong>TTS:</strong> “{item.ttsText}”
                     </div>

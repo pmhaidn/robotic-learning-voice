@@ -10,6 +10,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { VOICE_TOOL_SCHEMAS, validateToolCall, parseVoiceCommandLocal } from '../src/lib/voiceTools.js'
+import {
+  addRagDoc,
+  deleteRagDoc,
+  getServerConfig,
+  listRagDocs,
+  searchRag,
+  seedDefaultCurriculumDocs,
+  updateServerConfig,
+} from './rag-store.mjs'
 
 const execFileAsync = promisify(execFile)
 const ttsCache = new Map()
@@ -94,8 +103,8 @@ function readBody(req) {
     let bytes = 0
     req.on('data', (chunk) => {
       bytes += chunk.length
-      if (bytes > 256 * 1024) {
-        reject(new Error('Payload too large'))
+      if (bytes > 2 * 1024 * 1024) {
+        reject(new Error('Payload too large (max 2MB)'))
         req.destroy()
         return
       }
@@ -106,14 +115,21 @@ function readBody(req) {
   })
 }
 
-function buildSystemPrompt(context) {
-  return [
-    'Bạn là trợ lý Robot học tập Toán (lớp 1-12) điều khiển giao diện Web bằng giọng nói.',
-    'Phân tích ý định tự nhiên của học sinh, gọi một hoặc nhiều công cụ (tool calling) phù hợp nhất để thao tác trên giao diện,',
-    'và trả lời ngắn gọn (1-2 câu) bằng tiếng Việt thân thiện để đọc qua loa.',
+function buildSystemPrompt(context, ragChunks = []) {
+  const cfg = getServerConfig()
+  const parts = [
+    cfg.tutorSystemPrompt ||
+      'Bạn là trợ lý Robot học tập Toán (lớp 1-12) và Tiếng Anh điều khiển giao diện Web bằng giọng nói.',
     'Nếu học sinh nói câu ngoài phạm vi học tập/điều khiển giao diện (như thời tiết, tin tức...), KHÔNG gọi công cụ nào và lịch sự hướng dẫn lại.',
     `Ngữ cảnh màn hình hiện tại: ${JSON.stringify(context || {})}`,
-  ].join(' ')
+  ]
+  if (Array.isArray(ragChunks) && ragChunks.length > 0) {
+    const ragBlock = ragChunks
+      .map((c, idx) => `[Nguồn ${idx + 1} - ${c.title} (score ${c.score})]: ${c.content}`)
+      .join('\n')
+    parts.push(`HỌC LIỆU RAG (căn cứ chính để trả lời chính xác):\n${ragBlock}`)
+  }
+  return parts.join('\n\n')
 }
 
 function stripAdditionalProps(schema) {
@@ -149,7 +165,7 @@ function summarizeValidatedCalls(validated) {
   return parts.join(' ')
 }
 
-async function callGeminiTools(text, context, history, apiKey) {
+async function callGeminiTools(text, context, history, apiKey, ragChunks = []) {
   const functionDeclarations = VOICE_TOOL_SCHEMAS.map((t) => ({
     name: t.name,
     description: t.description,
@@ -174,7 +190,7 @@ async function callGeminiTools(text, context, history, apiKey) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: buildSystemPrompt(context) }] },
+        system_instruction: { parts: [{ text: buildSystemPrompt(context, ragChunks) }] },
         contents,
         tools: [{ function_declarations: functionDeclarations }],
         tool_config: { function_calling_config: { mode: 'AUTO' } },
@@ -214,7 +230,7 @@ async function callGeminiTools(text, context, history, apiKey) {
   }
 }
 
-async function callOpenAiCompatTools({ endpoint, model, text, context, history, apiKey }) {
+async function callOpenAiCompatTools({ endpoint, model, text, context, history, apiKey, ragChunks = [] }) {
   const tools = VOICE_TOOL_SCHEMAS.map((t) => ({
     type: 'function',
     function: {
@@ -225,7 +241,7 @@ async function callOpenAiCompatTools({ endpoint, model, text, context, history, 
   }))
 
   const messages = [
-    { role: 'system', content: buildSystemPrompt(context) },
+    { role: 'system', content: buildSystemPrompt(context, ragChunks) },
     ...(Array.isArray(history) ? history.slice(-6) : []),
     { role: 'user', content: text },
   ]
@@ -288,6 +304,87 @@ function attachVoiceMiddleware(middlewares) {
       return
     }
 
+    if (req.method === 'GET' && urlPath === '/api/admin/config') {
+      const envLocal = loadEnvLocal()
+      sendJson(res, 200, {
+        ok: true,
+        config: getServerConfig(),
+        keysConfigured: {
+          gemini: Boolean(process.env.GEMINI_API_KEY || envLocal.GEMINI_API_KEY),
+          agnes: Boolean(process.env.AGNES_API_KEY || envLocal.AGNES_API_KEY),
+        },
+        ragStats: listRagDocs(),
+      })
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/admin/config') {
+      ;(async () => {
+        try {
+          const raw = await readBody(req)
+          const patch = raw ? JSON.parse(raw) : {}
+          const updated = updateServerConfig(patch)
+          sendJson(res, 200, { ok: true, config: updated })
+        } catch (err) {
+          sendJson(res, 400, { ok: false, error: err?.message || 'Cấu hình không hợp lệ.' })
+        }
+      })()
+      return
+    }
+
+    if (req.method === 'GET' && urlPath === '/api/admin/rag/docs') {
+      sendJson(res, 200, { ok: true, ...listRagDocs() })
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/admin/rag/docs') {
+      ;(async () => {
+        try {
+          const raw = await readBody(req)
+          const body = raw ? JSON.parse(raw) : {}
+          const resAdd = addRagDoc(body)
+          if (!resAdd.ok) {
+            sendJson(res, 400, resAdd)
+            return
+          }
+          sendJson(res, 200, { ...resAdd, ...listRagDocs() })
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: err?.message || 'Lỗi nạp tài liệu RAG.' })
+        }
+      })()
+      return
+    }
+
+    if (req.method === 'DELETE' && urlPath.startsWith('/api/admin/rag/docs/')) {
+      const docId = decodeURIComponent(urlPath.slice('/api/admin/rag/docs/'.length))
+      const resDel = deleteRagDoc(docId)
+      sendJson(res, resDel.ok ? 200 : 404, { ...resDel, ...listRagDocs() })
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/admin/rag/seed') {
+      const seeded = seedDefaultCurriculumDocs()
+      sendJson(res, 200, seeded)
+      return
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/admin/rag/search') {
+      ;(async () => {
+        try {
+          const raw = await readBody(req)
+          const body = raw ? JSON.parse(raw) : {}
+          const results = searchRag(body.query || '', {
+            subject: body.subject || null,
+            topK: body.topK ? Number(body.topK) : null,
+          })
+          sendJson(res, 200, { ok: true, query: body.query || '', count: results.length, results })
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: err?.message || 'Lỗi truy vấn RAG.' })
+        }
+      })()
+      return
+    }
+
     if (req.method === 'GET' && urlPath === '/api/voice/tts') {
       ;(async () => {
         try {
@@ -295,12 +392,13 @@ function attachVoiceMiddleware(middlewares) {
           const text = String(parsedUrl.searchParams.get('text') || '').trim().slice(0, 600)
           const isEn = Boolean(parsedUrl.searchParams.get('lang')?.startsWith('en'))
           const voiceParam = String(parsedUrl.searchParams.get('voice') || '').trim()
+          const cfg = getServerConfig()
           const voice =
             /^[a-zA-Z]{2,3}-[a-zA-Z]{2,4}-[a-zA-Z0-9]+Neural$/.test(voiceParam)
               ? voiceParam
               : isEn
-                ? DEFAULT_EN_VOICE
-                : DEFAULT_VI_VOICE
+                ? cfg.defaultEnVoice || DEFAULT_EN_VOICE
+                : cfg.defaultViVoice || DEFAULT_VI_VOICE
 
           if (!text) {
             res.statusCode = 400
@@ -444,22 +542,30 @@ function attachVoiceMiddleware(middlewares) {
             return
           }
 
+          const cfg = getServerConfig()
+          const ragChunks = cfg.ragEnabled ? searchRag(text, { topK: cfg.ragTopK }) : []
+          const ragSources = ragChunks.map((c) => ({
+            title: c.title,
+            subject: c.subject,
+            score: c.score,
+          }))
+
           let result = null
           let mode = 'local-edge-nlu'
           const errors = []
 
-          // 1. Primary: Gemini Function Calling
-          if (geminiKey) {
+          const tryGemini = async () => {
+            if (!geminiKey) return
             try {
-              result = await callGeminiTools(text, context, history, geminiKey)
+              result = await callGeminiTools(text, context, history, geminiKey, ragChunks)
               mode = 'gemini-2.5-flash'
             } catch (err) {
               errors.push(err.message)
             }
           }
 
-          // 2. Fallback 1: Agnes 3.0 Flash Tool Calling
-          if (!result && agnesKey) {
+          const tryAgnes = async () => {
+            if (!agnesKey) return
             try {
               result = await callOpenAiCompatTools({
                 endpoint: 'https://apihub.agnes-ai.com/v1/chat/completions',
@@ -468,6 +574,7 @@ function attachVoiceMiddleware(middlewares) {
                 context,
                 history,
                 apiKey: agnesKey,
+                ragChunks,
               })
               mode = 'agnes-3.0-flash'
             } catch (err) {
@@ -475,7 +582,15 @@ function attachVoiceMiddleware(middlewares) {
             }
           }
 
-          // 3. Fallback 2: Local Edge NLU
+          if (cfg.llmPriority === 'agnes-first') {
+            await tryAgnes()
+            if (!result) await tryGemini()
+          } else if (cfg.llmPriority !== 'local-only') {
+            await tryGemini()
+            if (!result) await tryAgnes()
+          }
+
+          // Fallback: Local Edge NLU
           if (!result) {
             result = parseVoiceCommandLocal(text, context)
             if (errors.length) result.fallbackReason = errors.join(' | ')
@@ -485,6 +600,7 @@ function attachVoiceMiddleware(middlewares) {
           const llmMs = Date.now() - t0
           const payload = {
             ...result,
+            ragSources,
             mode,
             llmMs,
             timestamp: new Date().toISOString(),

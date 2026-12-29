@@ -1,0 +1,465 @@
+{
+  "config": {
+    "defaultViVoice": "vi-VN-NamMinhNeural",
+    "defaultEnVoice": "en-US-AriaNeural",
+    "llmPriority": "gemini-first",
+    "ragEnabled": true,
+    "ragTopK": 4,
+    "tutorSystemPrompt": "Bạn là trợ lý Robot gia sư thông minh (Toán lớp 1-12 & Tiếng Anh) điều khiển giao diện Web bằng giọng nói. Khi trả lời câu hỏi kiến thức hoặc tư vấn học tập, PHẢI ưu tiên dựa vào các đoạn HỌC LIỆU RAG được cung cấp bên dưới để đảm bảo tính chính xác. Nếu học liệu RAG không có thông tin cần thiết, hãy nói rõ là dựa trên kiến thức chung hoặc gợi ý học sinh mở đúng bài học. Phân tích ý định tự nhiên của học sinh, gọi tool phù hợp nếu cần thao tác giao diện, và trả lời ngắn gọn (1-3 câu) bằng tiếng Việt dễ nghe qua loa."
+  },
+  "docs": [
+    {
+      "id": "doc_8b6d3023a9",
+      "title": "Toán 9 · Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn — Bài 18. Hàm số y = ax² (a ≠ 0)",
+      "subject": "math",
+      "grade": "9",
+      "source": "seed",
+      "charCount": 1674,
+      "chunkCount": 5,
+      "createdAt": "2026-12-29T02:29:28.879Z"
+    },
+    {
+      "id": "doc_5d46d6b3c1",
+      "title": "Toán 9 · Chương V. Đường tròn — Bài 13. Mở đầu về đường tròn",
+      "subject": "math",
+      "grade": "9",
+      "source": "seed",
+      "charCount": 1651,
+      "chunkCount": 5,
+      "createdAt": "2026-12-29T02:29:28.878Z"
+    },
+    {
+      "id": "doc_d5a936f267",
+      "title": "Toán 9 · Chương IV. Hệ thức lượng trong tam giác vuông — Bài 11. Tỉ số lượng giác của góc nhọn",
+      "subject": "math",
+      "grade": "9",
+      "source": "seed",
+      "charCount": 1693,
+      "chunkCount": 5,
+      "createdAt": "2026-12-29T02:29:28.877Z"
+    },
+    {
+      "id": "doc_033f7fcb32",
+      "title": "Toán 9 · Chương III. Căn bậc hai và căn bậc ba — Bài 7. Căn bậc hai và căn thức bậc hai",
+      "subject": "math",
+      "grade": "9",
+      "source": "seed",
+      "charCount": 1658,
+      "chunkCount": 5,
+      "createdAt": "2026-12-29T02:29:28.877Z"
+    },
+    {
+      "id": "doc_c404039c4c",
+      "title": "Toán 9 · Chương II. Phương trình và bất phương trình bậc nhất một ẩn — Bài 4. Phương trình quy về phương trình bậc nhất một ẩn",
+      "subject": "math",
+      "grade": "9",
+      "source": "seed",
+      "charCount": 1706,
+      "chunkCount": 5,
+      "createdAt": "2026-12-29T02:29:28.876Z"
+    },
+    {
+      "id": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "source": "seed",
+      "charCount": 1883,
+      "chunkCount": 6,
+      "createdAt": "2026-12-29T02:29:28.875Z"
+    },
+    {
+      "id": "doc_237d33552c",
+      "title": "Tiếng Anh · Unit 3. Grammar Essentials (Ngữ pháp trọng tâm) — Lesson 1. Conditionals & Tenses Review",
+      "subject": "english",
+      "grade": "EN",
+      "source": "seed",
+      "charCount": 996,
+      "chunkCount": 3,
+      "createdAt": "2026-12-29T02:29:28.869Z"
+    },
+    {
+      "id": "doc_f2983a5dc1",
+      "title": "Tiếng Anh · Unit 2. Technology & Smart Learning (Công nghệ & Học tập) — Lesson 1. Robots & AI in Education",
+      "subject": "english",
+      "grade": "EN",
+      "source": "seed",
+      "charCount": 1098,
+      "chunkCount": 3,
+      "createdAt": "2026-12-29T02:29:28.868Z"
+    },
+    {
+      "id": "doc_2625c15445",
+      "title": "Tiếng Anh · Unit 1. Greetings & Daily Routines (Giao tiếp & Thói quen) — Lesson 1. Everyday Greetings & Introductions",
+      "subject": "english",
+      "grade": "EN",
+      "source": "seed",
+      "charCount": 1072,
+      "chunkCount": 3,
+      "createdAt": "2026-12-29T02:29:28.855Z"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "doc_2625c15445_c1",
+      "docId": "doc_2625c15445",
+      "title": "Tiếng Anh · Unit 1. Greetings & Daily Routines (Giao tiếp & Thói quen) — Lesson 1. Everyday Greetings & Introductions",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Chào hỏi, giới thiệu bản thân và hỏi thăm sức khỏe tự nhiên trong tiếng Anh.\n## Từ vựng trọng tâm\n- **Good morning / Good afternoon**: Chào buổi sáng / buổi chiều\n- **How is it going?**: Dạo này bạn thế nào?\n- **Nice to meet you**: Rất vui được gặp bạn\n\n## Mẫu câu giao tiếp\n- **I'm doing great, thanks! And you?**: Mình rất ổn, cảm ơn! Còn bạn thì sao?\n- **Let me introduce myself...**: Để mình tự giới thiệu..."
+    },
+    {
+      "id": "doc_2625c15445_c2",
+      "docId": "doc_2625c15445",
+      "title": "Tiếng Anh · Unit 1. Greetings & Daily Routines (Giao tiếp & Thói quen) — Lesson 1. Everyday Greetings & Introductions",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 2,
+      "content": "ơn! Còn bạn thì sao?\n- **Let me introduce myself...**: Để mình tự giới thiệu...\nCâu hỏi: Chọn nghĩa đúng của cụm từ 'Nice to meet you': | Giải thích: 'Nice to meet you' nghĩa là 'Rất vui được gặp bạn'.\nCâu hỏi: Hoàn thành câu: 'She usually ____ up at 6:30 every morning.' | Giải thích: Với chủ ngữ ngôi thứ 3 số ít 'She' ở thì hiện tại đơn, động từ 'wake' chia thành 'wakes'."
+    },
+    {
+      "id": "doc_2625c15445_c3",
+      "docId": "doc_2625c15445",
+      "title": "Tiếng Anh · Unit 1. Greetings & Daily Routines (Giao tiếp & Thói quen) — Lesson 1. Everyday Greetings & Introductions",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 3,
+      "content": "ữ ngôi thứ 3 số ít 'She' ở thì hiện tại đơn, động từ 'wake' chia thành 'wakes'.\nCâu hỏi: Lan: 'How is it going, Minh?' — Minh nên đáp lại thế nào cho tự nhiên? | Giải thích: 'I'm doing great, thanks!' là cách trả lời tự nhiên khi được hỏi thăm.\nCâu hỏi: Tìm câu có lỗi sai ngữ pháp: 'My brother always go to school by bus because it is convenient.' | Giải thích: 'My brother' là số ít nên phải dùng 'always goes' thay vì 'always go'."
+    },
+    {
+      "id": "doc_f2983a5dc1_c1",
+      "docId": "doc_f2983a5dc1",
+      "title": "Tiếng Anh · Unit 2. Technology & Smart Learning (Công nghệ & Học tập) — Lesson 1. Robots & AI in Education",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Nắm vững từ vựng về công nghệ, robot và cấu trúc câu bị động / so sánh.\n## Từ vựng công nghệ\n- **Interactive** (/ˌɪntərˈæktɪv/): Tương tác\n- **Voice recognition**: Nhận diện giọng nói\n- **Artificial Intelligence (AI)**: Trí tuệ nhân tạo\n\n## Ngữ pháp trọng tâm\n- Câu bị động hiện tại đơn: **S + am/is/are + V3/ed** (e.g. *Robots are used to help students.*)\nCâu hỏi: Từ 'Pronunciation' có nghĩa là gì? | Giải thích: 'Pronunciation' nghĩa là cách phát âm."
+    },
+    {
+      "id": "doc_f2983a5dc1_c2",
+      "docId": "doc_f2983a5dc1",
+      "title": "Tiếng Anh · Unit 2. Technology & Smart Learning (Công nghệ & Học tập) — Lesson 1. Robots & AI in Education",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 2,
+      "content": "unciation' có nghĩa là gì? | Giải thích: 'Pronunciation' nghĩa là cách phát âm.\nCâu hỏi: Chọn dạng đúng: 'This smart robot ____ controlled by voice commands.' | Giải thích: Chủ ngữ số ít 'This smart robot' đi với 'is' trong câu bị động 'is controlled'.\nCâu hỏi: Nếu bạn muốn nhờ Robot giải thích lại câu hỏi bằng tiếng Anh, bạn nói câu nào lịch sự nhất? | Giải thích: 'Could you explain this question again, please?' là cách yêu cầu lịch sự và rõ ràng."
+    },
+    {
+      "id": "doc_f2983a5dc1_c3",
+      "docId": "doc_f2983a5dc1",
+      "title": "Tiếng Anh · Unit 2. Technology & Smart Learning (Công nghệ & Học tập) — Lesson 1. Robots & AI in Education",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 3,
+      "content": "d you explain this question again, please?' là cách yêu cầu lịch sự và rõ ràng.\nCâu hỏi: Đọc đoạn ngắn: 'Adaptive learning adjusts question difficulty based on student performance.' — Hệ thống thích ứng làm gì? | Giải thích: 'Adjusts question difficulty based on student performance' nghĩa là điều chỉnh độ khó dựa trên kết quả của học sinh."
+    },
+    {
+      "id": "doc_237d33552c_c1",
+      "docId": "doc_237d33552c",
+      "title": "Tiếng Anh · Unit 3. Grammar Essentials (Ngữ pháp trọng tâm) — Lesson 1. Conditionals & Tenses Review",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Phân biệt câu điều kiện loại 1, loại 2 và các thì cơ bản.\n## Câu điều kiện loại 1 (Có thể xảy ra ở hiện tại/tương lai)\n- **If + S + V(hiện tại đơn), S + will + V(nguyên mẫu)**\n- Ví dụ: *If you practice every day, your English will improve.*\n\n## Câu điều kiện loại 2 (Không có thật ở hiện tại)\n- **If + S + V2/ed (were), S + would + V(nguyên mẫu)**"
+    },
+    {
+      "id": "doc_237d33552c_c2",
+      "docId": "doc_237d33552c",
+      "title": "Tiếng Anh · Unit 3. Grammar Essentials (Ngữ pháp trọng tâm) — Lesson 1. Conditionals & Tenses Review",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 2,
+      "content": "hông có thật ở hiện tại)\n- **If + S + V2/ed (were), S + would + V(nguyên mẫu)**\nCâu hỏi: Chọn đáp án đúng: 'If you study hard, you ____ pass the exam.' | Giải thích: Điều kiện loại 1 dùng 'will + V' ở mệnh đề chính.\nCâu hỏi: Chọn đáp án đúng: 'She has lived in Hanoi ____ 2020.' | Giải thích: 'Since' dùng trước mốc thời gian (since 2020), còn 'for' dùng trước khoảng thời gian."
+    },
+    {
+      "id": "doc_237d33552c_c3",
+      "docId": "doc_237d33552c",
+      "title": "Tiếng Anh · Unit 3. Grammar Essentials (Ngữ pháp trọng tâm) — Lesson 1. Conditionals & Tenses Review",
+      "subject": "english",
+      "grade": "EN",
+      "chunkIndex": 3,
+      "content": "' dùng trước mốc thời gian (since 2020), còn 'for' dùng trước khoảng thời gian.\nCâu hỏi: Viết lại câu với điều kiện loại 2: 'If I ____ you, I would practice English with the robot.' | Giải thích: Cấu trúc giả định 'If I were you...' luôn dùng 'were'.\nCâu hỏi: Chọn câu đồng nghĩa: 'Despite the heavy rain, they went to school on time.' | Giải thích: 'Despite the heavy rain' đồng nghĩa với 'Although it rained heavily'."
+    },
+    {
+      "id": "doc_94afb27be4_c1",
+      "docId": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Nhận biết phương trình bậc nhất hai ẩn và nghiệm của nó; biểu diễn tập nghiệm trên mặt phẳng tọa độ; nhận biết hệ hai phương trình bậc nhất hai ẩn và kiểm tra một cặp số có là nghiệm của hệ hay không.\n## Khởi động\nMột cửa hàng bán bút giá $x$ nghìn đồng và vở giá $y$ nghìn đồng. Bạn An mua 2 bút và 1 vở hết 16 nghìn đồng, ta viết được $2x + y = 16$."
+    },
+    {
+      "id": "doc_94afb27be4_c2",
+      "docId": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 2,
+      "content": "ìn đồng. Bạn An mua 2 bút và 1 vở hết 16 nghìn đồng, ta viết được $2x + y = 16$. Có rất nhiều cặp giá $(x; y)$ thỏa mãn đẳng thức này: $(5; 6)$, $(6; 4)$, $(7; 2)$… Muốn biết **chính xác** giá mỗi món, ta cần thêm một thông tin nữa. Đó là ý tưởng của **hệ phương trình**.\n\n## Phương trình bậc nhất hai ẩn\nPhương trình bậc nhất hai ẩn $x, y$ có dạng\n$$ax + by = c,$$\ntrong đó $a, b, c$ là các số đã biết và $a, b$ **không đồng thời bằng 0**."
+    },
+    {
+      "id": "doc_94afb27be4_c3",
+      "docId": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 3,
+      "content": ",$$\ntrong đó $a, b, c$ là các số đã biết và $a, b$ **không đồng thời bằng 0**.\n\n- Cặp số $(x_0; y_0)$ là **một nghiệm** nếu $ax_0 + by_0 = c$ là đẳng thức đúng.\n- Mỗi phương trình bậc nhất hai ẩn có **vô số nghiệm**.\n- Trên mặt phẳng tọa độ $Oxy$, tập nghiệm được biểu diễn bởi **một đường thẳng** (gọi là đường thẳng $ax + by = c$)."
+    },
+    {
+      "id": "doc_94afb27be4_c4",
+      "docId": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 4,
+      "content": "iệm được biểu diễn bởi **một đường thẳng** (gọi là đường thẳng $ax + by = c$).\n\n**Lưu ý.** Nếu $a = 0, b \\ne 0$ thì đường thẳng song song (hoặc trùng) với trục $Ox$; nếu $b = 0, a \\ne 0$ thì đường thẳng song song (hoặc trùng) với trục $Oy$.\n\n## Hệ hai phương trình bậc nhất hai ẩn\n$$\\begin{cases} ax + by = c \\\\ a'x + b'y = c' \\end{cases}$$\n- Cặp số $(x_0; y_0)$ là **nghiệm của hệ** nếu nó là nghiệm của **cả hai** phương trình.\n- Giải hệ là tìm tất cả các nghiệm của hệ."
+    },
+    {
+      "id": "doc_94afb27be4_c5",
+      "docId": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 5,
+      "content": "nghiệm của **cả hai** phương trình.\n- Giải hệ là tìm tất cả các nghiệm của hệ.\n\n## Ví dụ mẫu\n**Ví dụ 1.** Cặp số $(2; -\nVí dụ câu hỏi: Phương trình nào sau đây là phương trình bậc nhất hai ẩn? | Giải thích: Phương trình bậc nhất hai ẩn có dạng $ax+by=c$ với $a,b$ không đồng thời bằng 0.\nVí dụ câu hỏi: Cặp số nào là nghiệm của phương trình $2x + y = 5$? | Giải thích: Thay $(2;1)$: $2\\cdot2+1=5$ đúng."
+    },
+    {
+      "id": "doc_94afb27be4_c6",
+      "docId": "doc_94afb27be4",
+      "title": "Toán 9 · Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn — Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 6,
+      "content": "của phương trình $2x + y = 5$? | Giải thích: Thay $(2;1)$: $2\\cdot2+1=5$ đúng.\nVí dụ câu hỏi: Tập nghiệm của phương trình bậc nhất hai ẩn được biểu diễn trên mặt phẳng tọa độ bởi | Giải thích: Mỗi phương trình $ax+by=c$ có vô số nghiệm, biểu diễn bởi một đường thẳng."
+    },
+    {
+      "id": "doc_c404039c4c_c1",
+      "docId": "doc_c404039c4c",
+      "title": "Toán 9 · Chương II. Phương trình và bất phương trình bậc nhất một ẩn — Bài 4. Phương trình quy về phương trình bậc nhất một ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Giải phương trình tích dạng (ax + b)(cx + d) = 0; giải phương trình chứa ẩn ở mẫu quy về phương trình bậc nhất một ẩn; vận dụng vào bài toán thực tế.\n## Khởi động\nPhương trình $x^2 - 3x = 0$ chưa phải bậc nhất. Nhưng nếu viết $x(x - 3) = 0$ thì ta chỉ cần giải **hai phương trình bậc nhất**. Đó là ý tưởng \"quy về\".\n\n## Phương trình tích\n$$(ax + b)(cx + d) = 0 \\iff ax + b = 0 \\ \\text{ hoặc } \\ cx + d = 0.$$"
+    },
+    {
+      "id": "doc_c404039c4c_c2",
+      "docId": "doc_c404039c4c",
+      "title": "Toán 9 · Chương II. Phương trình và bất phương trình bậc nhất một ẩn — Bài 4. Phương trình quy về phương trình bậc nhất một ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 2,
+      "content": "ình tích\n$$(ax + b)(cx + d) = 0 \\iff ax + b = 0 \\ \\text{ hoặc } \\ cx + d = 0.$$\n**Cách làm:** chuyển hết sang một vế, **phân tích thành nhân tử** (đặt nhân tử chung, hằng đẳng thức, nhóm hạng tử), rồi cho từng nhân tử bằng 0.\n\n**Ví dụ 1.** Giải $(2x - 1)(x + 3) = 0$. Ta có $2x - 1 = 0 \\Rightarrow x = \\frac12$, hoặc $x + 3 = 0 \\Rightarrow x = -3$. Tập nghiệm $S = \\{\\frac12; -3\\}$.\n\n**Ví dụ 2.** Giải $x^2 - 4 = 3(x + 2)$."
+    },
+    {
+      "id": "doc_c404039c4c_c3",
+      "docId": "doc_c404039c4c",
+      "title": "Toán 9 · Chương II. Phương trình và bất phương trình bậc nhất một ẩn — Bài 4. Phương trình quy về phương trình bậc nhất một ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 3,
+      "content": "-3$. Tập nghiệm $S = \\{\\frac12; -3\\}$.\n\n**Ví dụ 2.** Giải $x^2 - 4 = 3(x + 2)$. Ta có $(x - 2)(x + 2) - 3(x + 2) = 0 \\iff (x + 2)(x - 5) = 0 \\iff x = -2$ hoặc $x = 5$.\n\n## Phương trình chứa ẩn ở mẫu\n1. Tìm **điều kiện xác định** (ĐKXĐ): mọi mẫu khác 0.\n2. **Quy đồng** mẫu hai vế rồi **khử mẫu**.\n3. Giải phương trình vừa nhận được.\n4. **Đối chiếu ĐKXĐ**: giá trị nào thỏa mãn mới là nghiệm.\n\n**Ví dụ 3.** Giải $\\dfrac{x + 1}{x - 2} = \\dfrac{3}{x - 2} + 2$."
+    },
+    {
+      "id": "doc_c404039c4c_c4",
+      "docId": "doc_c404039c4c",
+      "title": "Toán 9 · Chương II. Phương trình và bất phương trình bậc nhất một ẩn — Bài 4. Phương trình quy về phương trình bậc nhất một ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 4,
+      "content": "i là nghiệm.\n\n**Ví dụ 3.** Giải $\\dfrac{x + 1}{x - 2} = \\dfrac{3}{x - 2} + 2$.\n\n*Giải.* ĐKXĐ: $x \\ne 2$. Khử mẫu: $x + 1 = 3 + 2(x - 2) \\iff x + 1 = 2x - 1 \\iff x = 2$. Giá trị $x = 2$ **không thỏa mãn** ĐKXĐ, nên phương trình vô nghiệm.\n\n**Ví dụ 4.** Giải $\\dfrac{2}{x} + \\dfrac{1}{x + 1} = \\dfrac\nVí dụ câu hỏi: Nghiệm của phương trình $(x - 2)(x + 3) = 0$ là | Giải thích: Phương trình tích: $x-2=0$ hoặc $x+3=0$."
+    },
+    {
+      "id": "doc_c404039c4c_c5",
+      "docId": "doc_c404039c4c",
+      "title": "Toán 9 · Chương II. Phương trình và bất phương trình bậc nhất một ẩn — Bài 4. Phương trình quy về phương trình bậc nhất một ẩn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 5,
+      "content": "$(x - 2)(x + 3) = 0$ là | Giải thích: Phương trình tích: $x-2=0$ hoặc $x+3=0$.\nVí dụ câu hỏi: Điều kiện xác định của phương trình $\\dfrac{x+1}{x-3} = 2$ là | Giải thích: Mẫu $x-3\\ne0$.\nVí dụ câu hỏi: Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn? | Giải thích: Dạng $ax+b>0$ với $a\\ne0$."
+    },
+    {
+      "id": "doc_033f7fcb32_c1",
+      "docId": "doc_033f7fcb32",
+      "title": "Toán 9 · Chương III. Căn bậc hai và căn bậc ba — Bài 7. Căn bậc hai và căn thức bậc hai",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Nhận biết căn bậc hai, căn bậc hai số học của một số không âm; tính căn bậc hai bằng máy tính cầm tay; nhận biết căn thức bậc hai, điều kiện xác định và hằng đẳng thức √(A²) = |A|.\n## Khởi động\nMột mảnh đất hình vuông có diện tích $49\\ \\mathrm{m}^2$ thì cạnh dài $7$ m vì $7^2 = 49$. Nếu diện tích là $50\\ \\mathrm{m}^2$ thì cạnh là $\\sqrt{50} \\approx 7{,}07$ m. Phép \"ngược\" của bình phương là **khai căn bậc hai**.\n\n## Căn bậc hai"
+    },
+    {
+      "id": "doc_033f7fcb32_c2",
+      "docId": "doc_033f7fcb32",
+      "title": "Toán 9 · Chương III. Căn bậc hai và căn bậc ba — Bài 7. Căn bậc hai và căn thức bậc hai",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 2,
+      "content": "{,}07$ m. Phép \"ngược\" của bình phương là **khai căn bậc hai**.\n\n## Căn bậc hai\n- Căn bậc hai của số $a$ là số $x$ sao cho $x^2 = a$.\n- Số **dương** $a$ có đúng hai căn bậc hai là hai số đối nhau: $\\sqrt a$ và $-\\sqrt a$.\n- Số $0$ có một căn bậc hai là $0$. Số **âm** không có căn bậc hai.\n- $\\sqrt a$ (với $a \\ge 0$) gọi là **căn bậc hai số học** của $a$.\n\n**Ví dụ 1.** Căn bậc hai của $25$ là $5$ và $-5$; $\\sqrt{25} = 5$. Căn bậc hai của $\\frac{9}{16}$ là $\\pm\\frac34$."
+    },
+    {
+      "id": "doc_033f7fcb32_c3",
+      "docId": "doc_033f7fcb32",
+      "title": "Toán 9 · Chương III. Căn bậc hai và căn bậc ba — Bài 7. Căn bậc hai và căn thức bậc hai",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 3,
+      "content": "$5$ và $-5$; $\\sqrt{25} = 5$. Căn bậc hai của $\\frac{9}{16}$ là $\\pm\\frac34$.\n\nVới các số không phải số chính phương, dùng **máy tính cầm tay**: $\\sqrt{7} \\approx 2{,}646$; $\\sqrt{0{,}8} \\approx 0{,}894$.\n\n## Căn thức bậc hai\nVới $A$ là một biểu thức đại số, $\\sqrt A$ gọi là **căn thức bậc hai**, $A$ là biểu thức lấy căn.\n- $\\sqrt A$ **xác định** khi $A \\ge 0$.\n\n**Ví dụ 2.** $\\sqrt{2x - 6}$ xác định khi $2x - 6 \\ge 0 \\iff x \\ge 3$.\n\n## Hằng đẳng thức $\\sqrt{A^2} = |A|$"
+    },
+    {
+      "id": "doc_033f7fcb32_c4",
+      "docId": "doc_033f7fcb32",
+      "title": "Toán 9 · Chương III. Căn bậc hai và căn bậc ba — Bài 7. Căn bậc hai và căn thức bậc hai",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 4,
+      "content": "xác định khi $2x - 6 \\ge 0 \\iff x \\ge 3$.\n\n## Hằng đẳng thức $\\sqrt{A^2} = |A|$\n$$\\sqrt{A^2} = |A| = \\begin{cases} A & \\text{nếu } A \\ge 0 \\\\ -A & \\text{nếu } A < 0 \\end{cases}$$\n\n**Ví dụ 3.** $\\sqrt{(-7)^2} = 7$; $\\sqrt{(2 - \\sqrt5)^2} = |\nVí dụ câu hỏi: Căn bậc hai số học của 16 là | Giải thích: Căn bậc hai số học là số không âm: $\\sqrt{16}=4$.\nVí dụ câu hỏi: $\\sqrt{x - 3}$ xác định khi | Giải thích: Biểu thức dưới căn không âm: $x-3\\ge0$."
+    },
+    {
+      "id": "doc_033f7fcb32_c5",
+      "docId": "doc_033f7fcb32",
+      "title": "Toán 9 · Chương III. Căn bậc hai và căn bậc ba — Bài 7. Căn bậc hai và căn thức bậc hai",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 5,
+      "content": "sqrt{x - 3}$ xác định khi | Giải thích: Biểu thức dưới căn không âm: $x-3\\ge0$.\nVí dụ câu hỏi: $\\sqrt[3]{-8}$ bằng | Giải thích: $(-2)^3=-8$."
+    },
+    {
+      "id": "doc_d5a936f267_c1",
+      "docId": "doc_d5a936f267",
+      "title": "Toán 9 · Chương IV. Hệ thức lượng trong tam giác vuông — Bài 11. Tỉ số lượng giác của góc nhọn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Nhận biết các tỉ số lượng giác sin, cos, tan, cot của góc nhọn; tỉ số lượng giác của hai góc phụ nhau; tỉ số lượng giác của các góc đặc biệt 30°, 45°, 60°; dùng máy tính cầm tay để tính.\n## Khởi động\nMột con dốc \"dốc 10%\" nghĩa là cứ đi ngang 100 m thì lên cao 10 m. Tỉ số $\\frac{10}{100}$ chỉ phụ thuộc vào **góc nghiêng** của dốc. Những tỉ số như vậy gọi là **tỉ số lượng giác**.\n\n## Định nghĩa\nCho tam giác $ABC$ vuông tại $A$, góc nhọn $\\alpha = \\widehat{B}$."
+    },
+    {
+      "id": "doc_d5a936f267_c2",
+      "docId": "doc_d5a936f267",
+      "title": "Toán 9 · Chương IV. Hệ thức lượng trong tam giác vuông — Bài 11. Tỉ số lượng giác của góc nhọn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 2,
+      "content": "## Định nghĩa\nCho tam giác $ABC$ vuông tại $A$, góc nhọn $\\alpha = \\widehat{B}$. Với góc $B$: cạnh đối là $AC$, cạnh kề là $AB$, cạnh huyền là $BC$.\n$$\\sin\\alpha = \\frac{\\text{đối}}{\\text{huyền}},\\quad \\cos\\alpha = \\frac{\\text{kề}}{\\text{huyền}},\\quad \\tan\\alpha = \\frac{\\text{đối}}{\\text{kề}},\\quad \\cot\\alpha = \\frac{\\text{kề}}{\\text{đối}}.$$\nMẹo nhớ: **\"Sin đi học, Cos không hư, Tan đoàn kết, Cot kết đoàn\"** (sin = đối/huyền, cos = kề/huyền, tan = đối/kề, cot = kề/đối)."
+    },
+    {
+      "id": "doc_d5a936f267_c3",
+      "docId": "doc_d5a936f267",
+      "title": "Toán 9 · Chương IV. Hệ thức lượng trong tam giác vuông — Bài 11. Tỉ số lượng giác của góc nhọn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 3,
+      "content": "Cot kết đoàn\"** (sin = đối/huyền, cos = kề/huyền, tan = đối/kề, cot = kề/đối).\n\n- $0 < \\sin\\alpha < 1$, $0 < \\cos\\alpha < 1$, $\\tan\\alpha\\cdot\\cot\\alpha = 1$.\n\n**Ví dụ 1.** Tam giác $ABC$ vuông tại $A$ có $AB = 3$, $AC = 4$, $BC = 5$. Khi đó $\\sin B = \\frac45$, $\\cos B = \\frac35$, $\\tan B = \\frac43$, $\\cot B = \\frac34$.\n\n## Hai góc phụ nhau"
+    },
+    {
+      "id": "doc_d5a936f267_c4",
+      "docId": "doc_d5a936f267",
+      "title": "Toán 9 · Chương IV. Hệ thức lượng trong tam giác vuông — Bài 11. Tỉ số lượng giác của góc nhọn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 4,
+      "content": "\\cos B = \\frac35$, $\\tan B = \\frac43$, $\\cot B = \\frac34$.\n\n## Hai góc phụ nhau\nNếu $\\alpha + \\beta = 90^\\circ$ thì $\\sin\\alpha = \\cos\\beta$, $\\cos\\alpha = \\sin\\beta$, $\\tan\\alpha = \\cot\\beta$, $\\cot\\alpha = \\tan\\beta$.\n\n**Ví dụ 2.** $\\sin 25^\\circ = \\cos 65^\\circ$; $\\tan 40^\\circ = \\cot 50^\\circ$.\n\n## Góc đặc biệt\n- $\\sin 30^\\circ = \\frac12$\nVí dụ câu hỏi: Trong tam giác $ABC$ vuông tại $A$, $\\sin B$ bằng | Giải thích: sin = cạnh đối / cạnh huyền; cạnh đối góc B là AC."
+    },
+    {
+      "id": "doc_d5a936f267_c5",
+      "docId": "doc_d5a936f267",
+      "title": "Toán 9 · Chương IV. Hệ thức lượng trong tam giác vuông — Bài 11. Tỉ số lượng giác của góc nhọn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 5,
+      "content": "$\\sin B$ bằng | Giải thích: sin = cạnh đối / cạnh huyền; cạnh đối góc B là AC.\nVí dụ câu hỏi: $\\sin 30^\\circ$ bằng | Giải thích: Giá trị đặc biệt.\nVí dụ câu hỏi: Khẳng định nào đúng? | Giải thích: Hai góc phụ nhau: sin góc này bằng cos góc kia."
+    },
+    {
+      "id": "doc_5d46d6b3c1_c1",
+      "docId": "doc_5d46d6b3c1",
+      "title": "Toán 9 · Chương V. Đường tròn — Bài 13. Mở đầu về đường tròn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Nhận biết đường tròn, vị trí tương đối của điểm với đường tròn; tâm đối xứng và trục đối xứng của đường tròn.\n## Khởi động\nBánh xe, mặt đồng hồ, miệng cốc… đều có dạng **đường tròn**. Vì sao bánh xe phải tròn? Vì mọi điểm trên vành cách **trục** (tâm) một khoảng bằng nhau, nên xe chạy êm.\n\n## Đường tròn\n**Đường tròn tâm $O$ bán kính $R$** ($R > 0$), kí hiệu $(O; R)$ hay $(O)$, là tập hợp các điểm cách $O$ một khoảng bằng $R$.\n\n## Vị trí của điểm với đường tròn"
+    },
+    {
+      "id": "doc_5d46d6b3c1_c2",
+      "docId": "doc_5d46d6b3c1",
+      "title": "Toán 9 · Chương V. Đường tròn — Bài 13. Mở đầu về đường tròn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 2,
+      "content": "p hợp các điểm cách $O$ một khoảng bằng $R$.\n\n## Vị trí của điểm với đường tròn\nCho điểm $M$ và đường tròn $(O; R)$:\n- $M$ nằm **trên** đường tròn $\\iff OM = R$;\n- $M$ nằm **trong** đường tròn $\\iff OM < R$;\n- $M$ nằm **ngoài** đường tròn $\\iff OM > R$.\n\n**Ví dụ 1.** Trong mặt phẳng tọa độ, cho $(O; 5)$ với $O$ là gốc tọa độ. Điểm $A(3; 4)$ có $OA = \\sqrt{9 + 16} = 5$ nên $A$ thuộc đường tròn; $B(1; 2)$ có $OB = \\sqrt5 < 5$ nên nằm trong; $C(6; 0)$ nằm ngoài."
+    },
+    {
+      "id": "doc_5d46d6b3c1_c3",
+      "docId": "doc_5d46d6b3c1",
+      "title": "Toán 9 · Chương V. Đường tròn — Bài 13. Mở đầu về đường tròn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 3,
+      "content": "đường tròn; $B(1; 2)$ có $OB = \\sqrt5 < 5$ nên nằm trong; $C(6; 0)$ nằm ngoài.\n\n## Tính đối xứng\n- Đường tròn có **tâm đối xứng** là tâm $O$.\n- **Mọi đường thẳng đi qua tâm** đều là trục đối xứng: đường tròn có **vô số** trục đối xứng.\n\n## Đường kính và dây\n- Đoạn thẳng nối hai điểm của đường tròn là **dây**. Dây đi qua tâm là **đường kính** (dài $2R$).\n- Trong các dây, **đường kính là dây lớn nhất**."
+    },
+    {
+      "id": "doc_5d46d6b3c1_c4",
+      "docId": "doc_5d46d6b3c1",
+      "title": "Toán 9 · Chương V. Đường tròn — Bài 13. Mở đầu về đường tròn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 4,
+      "content": "là **đường kính** (dài $2R$).\n- Trong các dây, **đường kính là dây lớn nhất**.\n\n**Ví dụ 2.** Đường tròn đi qua ba đỉnh của tam giác vuông có tâm là **trung điểm cạnh huyền**. Tam giác vuông cạnh góc vuông 6 cm và 8\nVí dụ câu hỏi: Đường tròn có bao nhiêu trục đối xứng? | Giải thích: Mọi đường thẳng qua tâm đều là trục đối xứng.\nVí dụ câu hỏi: Đường thẳng $a$ cách tâm $O$ một khoảng $d$, đường tròn bán kính $R$. Nếu $d = R$ thì | Giải thích: $d=R$: tiếp xúc."
+    },
+    {
+      "id": "doc_5d46d6b3c1_c5",
+      "docId": "doc_5d46d6b3c1",
+      "title": "Toán 9 · Chương V. Đường tròn — Bài 13. Mở đầu về đường tròn",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 5,
+      "content": "ng $d$, đường tròn bán kính $R$. Nếu $d = R$ thì | Giải thích: $d=R$: tiếp xúc.\nVí dụ câu hỏi: Tiếp tuyến của đường tròn tại $A$ | Giải thích: Tính chất tiếp tuyến."
+    },
+    {
+      "id": "doc_8b6d3023a9_c1",
+      "docId": "doc_8b6d3023a9",
+      "title": "Toán 9 · Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn — Bài 18. Hàm số y = ax² (a ≠ 0)",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 1,
+      "content": "Mục tiêu: Nhận biết hàm số y = ax² (a ≠ 0); tính giá trị của hàm số; lập bảng giá trị và vẽ đồ thị (parabol); nhận biết tính đối xứng, đỉnh và hình dạng đồ thị theo dấu của a.\n## Khởi động\nThả rơi một hòn bi, quãng đường rơi sau $t$ giây xấp xỉ $s = 5t^2$ (mét). Diện tích hình vuông cạnh $x$ là $S = x^2$. Cả hai đều có dạng $y = ax^2$.\n\n## Hàm số $y = ax^2$ ($a \\ne 0$)\n- Xác định với mọi số thực $x$.\n- Giá trị tại $x_0$: $y_0 = a x_0^2$."
+    },
+    {
+      "id": "doc_8b6d3023a9_c2",
+      "docId": "doc_8b6d3023a9",
+      "title": "Toán 9 · Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn — Bài 18. Hàm số y = ax² (a ≠ 0)",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 2,
+      "content": "$a \\ne 0$)\n- Xác định với mọi số thực $x$.\n- Giá trị tại $x_0$: $y_0 = a x_0^2$. Hai giá trị **đối nhau** của $x$ cho **cùng** giá trị $y$.\n\n**Ví dụ 1.** Với $s = 5t^2$: $t = 2$ thì $s = 20$ m; muốn $s = 45$ m thì $t^2 = 9$, $t = 3$ giây.\n\n## Đồ thị\nĐồ thị hàm số $y = ax^2$ là một đường cong gọi là **parabol**, đỉnh $O(0; 0)$, nhận trục $Oy$ làm **trục đối xứng**.\n- $a > 0$: parabol nằm **phía trên** trục hoành, $O$ là điểm **thấp nhất**."
+    },
+    {
+      "id": "doc_8b6d3023a9_c3",
+      "docId": "doc_8b6d3023a9",
+      "title": "Toán 9 · Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn — Bài 18. Hàm số y = ax² (a ≠ 0)",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 3,
+      "content": "**.\n- $a > 0$: parabol nằm **phía trên** trục hoành, $O$ là điểm **thấp nhất**.\n- $a < 0$: parabol nằm **phía dưới** trục hoành, $O$ là điểm **cao nhất**.\n\n[[graph f=x^2; g=-0.5x^2; x=-3:3; y=-5:9]]\n\n**Cách vẽ:** lập bảng giá trị với khoảng 5 điểm $x = -2, -1, 0, 1, 2$, đánh dấu các điểm rồi nối thành đường cong trơn, đối xứng qua $Oy$.\n\n**Ví dụ.** Với $y = x^2$: các giá trị $x = -2;\\ -1;\\ 0;\\ 1;\\ 2$ cho $y = 4;\\ 1;\\ 0;\\ 1;\\ 4$.\n\n## Ví dụ mẫu"
+    },
+    {
+      "id": "doc_8b6d3023a9_c4",
+      "docId": "doc_8b6d3023a9",
+      "title": "Toán 9 · Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn — Bài 18. Hàm số y = ax² (a ≠ 0)",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 4,
+      "content": "ác giá trị $x = -2;\\ -1;\\ 0;\\ 1;\\ 2$ cho $y = 4;\\ 1;\\ 0;\\ 1;\\ 4$.\n\n## Ví dụ mẫu\n**Ví dụ 2.** Tìm $a$ biết đồ thị $y = ax^2$ đi qua $A(2; -8)$. Thay: $-8 = 4a \\Rightarrow a = -2$.\n\n**Ví dụ 3.** Điểm $M(-3; 18)$ có thuộc đồ thị $y = 2x^2$ không? $2\\cdot9 = 18$, vậy có.\n\n## Vận dụng thực\nVí dụ câu hỏi: Đồ thị hàm số $y = -2x^2$ | Giải thích: $a<0$: parabol hướng xuống.\nVí dụ câu hỏi: Phương trình nào là phương trình bậc hai một ẩn? | Giải thích: Dạng $ax^2+bx+c=0$ với $a\\ne0$."
+    },
+    {
+      "id": "doc_8b6d3023a9_c5",
+      "docId": "doc_8b6d3023a9",
+      "title": "Toán 9 · Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn — Bài 18. Hàm số y = ax² (a ≠ 0)",
+      "subject": "math",
+      "grade": "9",
+      "chunkIndex": 5,
+      "content": "o là phương trình bậc hai một ẩn? | Giải thích: Dạng $ax^2+bx+c=0$ với $a\\ne0$.\nVí dụ câu hỏi: Biệt thức $\\Delta$ của phương trình $x^2 - 5x + 6 = 0$ là | Giải thích: $\\Delta=25-24=1$."
+    }
+  ],
+  "updatedAt": "2026-12-29T02:29:28.879Z"
+}
