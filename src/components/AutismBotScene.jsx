@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import AutismScreen from './AutismScreen'
+import RobotEyeBoard, { EYE_EXPRESSIONS } from './RobotEyeBoard'
 
 const STAGE_W = 1040
 const STAGE_H = 790
@@ -34,7 +35,9 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
   const wrapRef = useRef(null)
   const scale = useFitScale(wrapRef)
   const [manualGesture, setManualGesture] = useState(null)
+  const [manualExpr, setManualExpr] = useState(null)
   const manualTimerRef = useRef(null)
+  const manualExprTimerRef = useRef(null)
 
   // Map live robotState & expression to arm gesture automatically
   const autoGesture = (() => {
@@ -48,7 +51,20 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
     return 'idle'
   })()
 
+  // Map live robotState & expression to LED eye expression automatically
+  const autoExpr = (() => {
+    const st = pipeline?.robotState
+    const expr = pipeline?.expression
+    if (st === 'listening') return 'listening'
+    if (st === 'thinking') return 'thinking'
+    if (st === 'speaking') return 'speaking'
+    if (st === 'acting') return 'encouraging'
+    if (EYE_EXPRESSIONS.some((e) => e.key === expr)) return expr
+    return 'happy'
+  })()
+
   const activeGesture = manualGesture || autoGesture
+  const activeExpr = manualExpr || autoExpr
 
   const triggerGesture = (key) => {
     window.clearTimeout(manualTimerRef.current)
@@ -58,7 +74,25 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
     }
   }
 
-  useEffect(() => () => window.clearTimeout(manualTimerRef.current), [])
+  const triggerExpr = (key) => {
+    window.clearTimeout(manualExprTimerRef.current)
+    setManualExpr(key)
+    manualExprTimerRef.current = window.setTimeout(() => setManualExpr(null), 6500)
+  }
+
+  const cycleExpr = () => {
+    const idx = EYE_EXPRESSIONS.findIndex((e) => e.key === activeExpr)
+    const next = EYE_EXPRESSIONS[(idx + 1) % EYE_EXPRESSIONS.length]
+    triggerExpr(next.key)
+  }
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(manualTimerRef.current)
+      window.clearTimeout(manualExprTimerRef.current)
+    },
+    [],
+  )
 
   return (
     <section className="ab-bench" aria-label="Mô phỏng robot đồng hành Autism Bot">
@@ -148,20 +182,35 @@ export default function AutismBotScene({ pipeline, onOpenKiosk }) {
           </div>
 
           {/* head */}
-          <div className="ab-head">
+          <div className={`ab-head is-expr-${activeExpr}`}>
             <span className="ab-lens" aria-hidden="true">
               <i className="ab-lens-glass" />
               <i className="ab-lens-led" />
             </span>
-            <span className="ab-brow ab-brow-left" aria-hidden="true" />
-            <span className="ab-brow ab-brow-right" aria-hidden="true" />
+            <RobotEyeBoard expression={activeExpr} onClick={cycleExpr} />
             <span className="ab-wordmark" aria-label="Autism Bot">
               AUTISM BOT
             </span>
             <span className="ab-smile" aria-hidden="true" />
           </div>
 
-          <div className="ab-tip">Chạm hoặc ra lệnh micro trên trang web nhúng · bấm “Quét ngay” để quét tập trung</div>
+          {/* compact LED eye expression picker */}
+          <div className="ab-expr-dock" role="group" aria-label="Chọn biểu cảm đôi mắt LED">
+            <span className="ab-expr-dock-label">MẮT LED:</span>
+            {EYE_EXPRESSIONS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`ab-expr-btn ${activeExpr === item.key ? 'is-active' : ''}`}
+                onClick={() => triggerExpr(item.key)}
+                title={item.label}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="ab-tip">Chạm mạch mắt LED để nháy mắt / đổi biểu cảm · chạm màn hình để tương tác</div>
         </div>
       </div>
 
